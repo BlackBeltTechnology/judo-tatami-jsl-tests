@@ -1,0 +1,68 @@
+templates:
+- name: models/pom.xml
+  pathExpression: "'/models/pom.xml'"
+  templateName: models/pom.xml.hbs
+  factoryExpression: "#model"
+  actorTypeBased: false
+
+- name: models/model/pom.xml
+  pathExpression: "'/models/' + #self.name + '/pom.xml'"
+  templateName: models/model/pom.xml.hbs
+  factoryExpression: "#model.models"
+  actorTypeBased: false
+
+- name: models/model/.gitignore
+  pathExpression: "'/models/' + #self.name + '/.gitignore'"
+  templateName: models/model/gitignore.hbs
+  factoryExpression: "#generateGitIgnore(#model.models)"
+  actorTypeBased: false
+
+- name: karaf-features/src/main/feature/feature.xml
+  pathExpression: "'karaf-features/src/main/feature/feature.xml'"
+  templateName: karaf-features/src/main/feature/feature.xml.hbs
+  factoryExpression: "#model"
+  actorTypeBased: false
+
+- name: karaf-features/pom.xml
+  pathExpression: "'karaf-features/pom.xml'"
+  templateName: karaf-features/pom.xml.hbs
+  factoryExpression: "#model"
+  actorTypeBased: false
+
+- name: .github/workflows/build.yml
+  pathExpression: "'.github/workflows/build.yml'"
+  templateName: github/workflows/build.yml.hbs
+  factoryExpression: "#model"
+  actorTypeBased: false
+
+- name: .github/workflows/playwright-e2e.yml
+  pathExpression: "'.github/workflows/playwright-e2e.yml'"
+  templateName: github/workflows/playwright-e2e.yml.hbs
+  factoryExpression: "#model"
+  actorTypeBased: false
+
+- name: sdkmanrc
+  pathExpression: "'/models/' + #self.name + '/.sdkmanrc'"
+  templateName: models/model/sdkmanrc
+  actorTypeBased: false
+  copy: true
+  factoryExpression: "#model.models"
+
+- name: judo.sh
+  pathExpression: "'/models/' + #self.name + '/judo.sh'"
+  templateName: models/model/judo.sh.hbs
+  permission: rwxrwx---
+  actorTypeBased: false
+  factoryExpression: "#model.models"
+
+- name: judo.properties
+  pathExpression: "'/models/' + #self.name + '/judo.properties'"
+  templateName: models/model/judo.properties.hbs
+  actorTypeBased: false
+  factoryExpression: "#model.models"
+
+- name: judo-karaf.env
+  pathExpression: "'/models/' + #self.name + '/judo-karaf.env'"
+  templateName: models/model/judo-karaf.env.hbs
+  actorTypeBased: false
+  factoryExpression: "#model.models"

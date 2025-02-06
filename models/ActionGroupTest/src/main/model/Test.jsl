@@ -1,0 +1,19 @@
+ model ActionGroupTest;
+
+
+import judo::types;
+entity User {
+    identifier String userName required;
+    field Boolean isActive;
+}
+
+transfer UserTransfer(User u) {
+    field String userName <=> u.userName;
+}
+
+actor Actor
+    realm: "COMPANY"
+    claim: "userName"
+    identity: UserTransfer::userName
+    guard: User.all().filter(u | u.userName == String.getVariable(category = "PRINCIPAL", key = "preferred_username")).any().isActive
+{}
