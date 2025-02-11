@@ -17,7 +17,7 @@
         <version>${revision}</version>
     </parent>
 
-    <artifactId>tatami-tests-karaf-features</artifactId>
+    <artifactId>tatami-jsl-tests-karaf-features</artifactId>
     <packaging>feature</packaging>
 
     <properties>
@@ -135,7 +135,7 @@
                                         <feature>shell-compat</feature>
                                     </framework>
                                     <features>
-                                        <feature>tatami-tests-prototype</feature>
+                                        <feature>tatami-jsl-tests-prototype</feature>
                                     </features>
                                 </configuration>
                             </execution>

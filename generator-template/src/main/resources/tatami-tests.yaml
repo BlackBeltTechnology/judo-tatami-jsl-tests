@@ -1,20 +1,9 @@
 templates:
+  # models root directory
 - name: models/pom.xml
   pathExpression: "'/models/pom.xml'"
   templateName: models/pom.xml.hbs
   factoryExpression: "#model"
-  actorTypeBased: false
-
-- name: models/model/pom.xml
-  pathExpression: "'/models/' + #self.name + '/pom.xml'"
-  templateName: models/model/pom.xml.hbs
-  factoryExpression: "#model.models"
-  actorTypeBased: false
-
-- name: models/model/.gitignore
-  pathExpression: "'/models/' + #self.name + '/.gitignore'"
-  templateName: models/model/gitignore.hbs
-  factoryExpression: "#generateGitIgnore(#model.models)"
   actorTypeBased: false
 
 - name: karaf-features/src/main/feature/feature.xml
@@ -29,6 +18,7 @@ templates:
   factoryExpression: "#model"
   actorTypeBased: false
 
+  # .github
 - name: .github/workflows/build.yml
   pathExpression: "'.github/workflows/build.yml'"
   templateName: github/workflows/build.yml.hbs
@@ -39,6 +29,19 @@ templates:
   pathExpression: "'.github/workflows/playwright-e2e.yml'"
   templateName: github/workflows/playwright-e2e.yml.hbs
   factoryExpression: "#model"
+  actorTypeBased: false
+
+  # model files
+- name: models/model/pom.xml
+  pathExpression: "'/models/' + #self.name + '/pom.xml'"
+  templateName: models/model/pom.xml.hbs
+  factoryExpression: "#model.models"
+  actorTypeBased: false
+
+- name: models/model/.gitignore
+  pathExpression: "'/models/' + #self.name + '/.gitignore'"
+  templateName: models/model/gitignore.hbs
+  factoryExpression: "#generateGitIgnore(#model.models)"
   actorTypeBased: false
 
 - name: sdkmanrc

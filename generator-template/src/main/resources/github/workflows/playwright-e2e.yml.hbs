@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 20
     runs-on: judong
     env:
-      APP_URL: https://tatami-tests.judo.technology
+      APP_URL: https://tatami-jsl-tests.judo.technology
       SIGN_KEY_ID: {{ string '${'}}{{ string '{'}} secrets.GPG_KEYNAME {{ string '}'}}{{ string '}'}}
     steps:
       - name: ⬇️ Checkout repository
@@ -232,7 +232,7 @@ jobs:
       - name: 🔢 Create log name
         id: log_name
         run: |-
-          echo "log_name=tatami-tests.$(date +%Y%m%d_%H%M%S)" >> $GITHUB_OUTPUT
+          echo "log_name=tatami-jsl-tests.$(date +%Y%m%d_%H%M%S)" >> $GITHUB_OUTPUT
 
       - name: executing remote ssh commands using password
         uses: appleboy/ssh-action@master
@@ -241,7 +241,7 @@ jobs:
           username: {{ string '${'}}{{ string '{'}} secrets.TATAMI_TESTS_SSH_USER {{ string '}'}}{{ string '}'}}
           key: {{ string '${'}}{{ string '{'}} secrets.TATAMI_TESTS_SSH_PRIVATE_KEY {{ string '}'}}{{ string '}'}}
           port: 22
-          script: sudo /opt/judo/karaf-logs.sh tatami-tests tmp/log/karaf {{ string '${'}}{{ string '{'}} steps.log_name.outputs.log_name {{ string '}'}}{{ string '}'}}
+          script: sudo /opt/judo/karaf-logs.sh tatami-jsl-tests tmp/log/karaf {{ string '${'}}{{ string '{'}} steps.log_name.outputs.log_name {{ string '}'}}{{ string '}'}}
 
       - name: 🔢 Make directory
         shell: bash

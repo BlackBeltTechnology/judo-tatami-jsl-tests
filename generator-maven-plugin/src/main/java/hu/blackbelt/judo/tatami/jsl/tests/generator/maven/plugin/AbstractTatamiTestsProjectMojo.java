@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.tests.generator.maven.plugin;
+package hu.blackbelt.judo.tatami.jsl.tests.generator.maven.plugin;
 
 import com.google.common.io.Files;
 import hu.blackbelt.judo.tatami.jsl.itests.generator.engine.TatamiTestsModelGeneratorParameter;
@@ -58,7 +58,7 @@ public abstract class AbstractTatamiTestsProjectMojo extends AbstractMojo {
     @Parameter(property = "testModels")
     private String testModels;
 
-    @Parameter(property = "destination", defaultValue = "${project.basedir}/target/tatami-tests-project")
+    @Parameter(property = "destination", defaultValue = "${project.basedir}/target/tatami-jsl-tests-project")
     private File destination;
 
     @Parameter(property = "actors")

@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.tatami.tests.generator.maven.plugin;
+package hu.blackbelt.judo.tatami.jsl.tests.generator.maven.plugin;
 
 import hu.blackbelt.judo.generator.commons.ModelGenerator;
 import hu.blackbelt.judo.generator.commons.TemplateHelperFinder;

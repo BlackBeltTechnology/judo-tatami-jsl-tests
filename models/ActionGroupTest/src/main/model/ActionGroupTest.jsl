@@ -195,10 +195,10 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     field Boolean real <= galaxy.real;
     field Timestamp discovered <= galaxy.discovered;
 
-    relation StarTransfer[] stars <= galaxy.stars eager:true create:true delete:true update:true;
+    //relation StarTransfer[] stars <= galaxy.stars eager:true create:true delete:true update:true;
 
     relation MatterTransfer[] matter <= galaxy.matter create:true delete:true update:true;
-    relation AstronomerTransfer astronomer <= galaxy.discoverer eager:true create:true delete:true update:true;
+    //relation AstronomerTransfer astronomer <= galaxy.discoverer eager:true create:true delete:true update:true;
 
     // TODO actions
 
@@ -207,10 +207,24 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     event delete deleteOn;
 }
 
-// Actor
+// Matter UI
 
-actor God {
-    access GalaxyTransfer[] galaxy <= Galaxy.all() create delete update;
+form MatterForm(MatterTransfer m) {
+    widget MatterType type <= m.type label: "Type" icon: "chart-bubble";
+    widget MassType mass <= m.mass label: "Mass" icon: "blur";
+    widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+}
+
+view MatterView(MatterTransfer m) {
+    widget MatterType type <= m.type label: "Type" icon: "chart-bubble";
+    widget MassType mass <= m.mass label: "Mass" icon: "blur";
+    widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+}
+
+table MatterTable(MatterTransfer m) {
+    column MatterType type <= m.type label: "Type" icon: "chart-bubble";
+    column MassType mass <= m.mass label: "Mass" icon: "blur";
+    column LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
 }
 
 // Astronomer UI
@@ -246,7 +260,7 @@ form StarForm(StarTransfer s) {
 view StarView(StarTransfer s) {
     widget String name <= s.name label: "Name";
 
-    table PlanetTable planets <= s.planets icon: "earth" label:"planets" view:PlanetView; // row actions
+    //table PlanetTable planets <= s.planets icon: "earth" label:"planets" view:PlanetView; // row actions
 
     // TODO observations
 
@@ -300,48 +314,55 @@ form GalaxyForm(GalaxyTransfer g) {
     widget Double magnitude <= g.magnitude icon: "star-outline";
     widget String originOfName <= g.originOfName icon: "weather-night";
     widget Timestamp discovered <= g.discovered icon: "schedule";
-    link AstronomerView astronomer <= g.astronomer icon: "related";
+    //link AstronomerView astronomer <= g.astronomer icon: "related";
 }
 
 view GalaxyView(GalaxyTransfer g) {
     widget String name <= g.name;
 
-    //group Main label {
+    group Main {
         //group Stars width: 6 {
-            table StarTable stars <= g.stars view: StarView form:StarForm;
+            //table StarTable stars <= g.stars view: StarView form:StarForm;
         //}
-        //group About width: 6 {
+        group About width: 6 {
             widget String constellation <= g.constellation icon: "star";
             widget Double magnitude <= g.magnitude icon: "star-outline";
             widget Boolean nakedEye <= g.nakedEye icon: "check_box";
             widget String originOfName <= g.originOfName icon: "weather-night";
-        //}
-        //group Discoverer width: 12 {
+        }
+       group Discoverer width: 12 {
             widget Timestamp discovered <= g.discovered icon: "schedule";
-            link AstronomerView astronomer <= g.astronomer icon: "related";
-        //}
-        //group Matter width: 12 {
-            // TODO matters
-        //}
+            //link AstronomerView astronomer <= g.astronomer icon: "related";
+        }
+        group Matter width: 12 {
+            table MatterTable matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm;
+            // TODO matters action
+       }
 
-    //}
+    }
 
 }
 
 table GalaxyTable(GalaxyTransfer g) {
     column String name <= g.name;
-    //column Boolean real <= g.real;
-    //column String constellation <= g.constellation;
-    //column Boolean nakedEye <= g.nakedEye;
-    //column Double magnitude <= g.magnitude;
-    //column String originOfName <= g.originOfName;
-    //column Timestamp discovered <= g.discovered;
+    column Boolean real <= g.real;
+    column String constellation <= g.constellation;
+    column Boolean nakedEye <= g.nakedEye;
+    column Double magnitude <= g.magnitude;
+    column String originOfName <= g.originOfName;
+    column Timestamp discovered <= g.discovered;
 }
 
+// Actor
+
+actor God {
+    access GalaxyTransfer[] galaxy <= Galaxy.all() create delete update;
+}
 
 
 // Menu
 menu GodApp(God god) {
     table GalaxyTable galaxies <= god.galaxy form:GalaxyForm view:GalaxyView;
 }
+
 

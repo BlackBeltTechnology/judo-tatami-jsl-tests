@@ -26,5 +26,5 @@ mvnd $MVND_OPTS -DgeneratorCompile=true clean install
 echo "Regenerate test model configurations..."
 mvnd $MVND_OPTS -DmodulesGeneration=true install
 
-yes | cp -rf ./target/tatami-tests-project/* ./
-yes | cp -rf ./target/tatami-tests-project/.github/* ./.github/
+cp -rf ./target/tatami-jsl-tests-project/* ./
+cp -rf ./target/tatami-jsl-tests-project/.github/* ./.github/

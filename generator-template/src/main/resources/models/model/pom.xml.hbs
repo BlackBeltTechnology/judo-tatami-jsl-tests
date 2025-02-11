@@ -179,13 +179,13 @@
                                         <artifactId>${project.artifactId}</artifactId>
                                         <version>${project.version}</version>
 
-                                        <modelGroupId>hu.blackbelt.judo.tatami</modelGroupId>
-                                        <modelVersion>${judo-tatami-jsl-version}</modelVersion>
+                                        <modelGroupId>hu.blackbelt.judo.tatami.jsl</modelGroupId>
+                                        <modelVersion>${project.version}</modelVersion>
                                         <projectPostfix>-application</projectPostfix>
 
-                                        <sqlDialects>hsqldb</sqlDialects>
+                                        <sqlDialects>${sqlDialects}</sqlDialects>
                                         <ignoreOpenAPI>true</ignoreOpenAPI>
-                                        <validateModels>false</validateModels>
+                                        <validateModels>true</validateModels>
 
 
                                         <judoDaoApiVersion>${judo-dao-api-version}</judoDaoApiVersion>
@@ -203,6 +203,15 @@
                                         <judoUiReactTemplateVersion>${judo-ui-react-template-version}</judoUiReactTemplateVersion>
                                         <frontendType>${frontendType}</frontendType>
                                         <javaCompiler>ecj</javaCompiler>
+
+                                        <generateE2eModule>${generateE2EModule}</generateE2eModule>
+
+                                        <dockerKeycloakTag>${keycloakVersion}</dockerKeycloakTag>
+
+                                        <generateOpenApiAnnotations>${generateOpenApiAnnotations}</generateOpenApiAnnotations>
+                                        <baseUrl>${baseUrl}</baseUrl>
+                                        <authenticationUrl>${authenticationUrl}</authenticationUrl>
+                                        <specificationVersionNumber>${specificationVersionNumber}</specificationVersionNumber>
                                     </templateParameters>
                                 </configuration>
                             </execution>

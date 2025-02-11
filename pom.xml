@@ -49,8 +49,8 @@
         <generateOpenApiAnnotations>true</generateOpenApiAnnotations>
 
 <!--        TODO change this urls-->
-        <baseUrl>https://tatami-tests.judo.technology</baseUrl>
-        <authenticationUrl>https://auth.tatami-tests.judo.technology</authenticationUrl>
+        <baseUrl>https://tatami-jsl-tests.judo.technology</baseUrl>
+        <authenticationUrl>https://auth.tatami-jsl-tests.judo.technology</authenticationUrl>
         <specificationVersionNumber>${project.version}</specificationVersionNumber>
     </properties>
 

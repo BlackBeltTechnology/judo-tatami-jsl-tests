@@ -9,7 +9,7 @@
  Template file: karaf-features/src/main/feature/feature.xml.hbs
  Debug: true
 -->
-<features name="tatami-tests-${project.version}"
+<features name="tatami-jsl-tests-${project.version}"
     xmlns="http://karaf.apache.org/xmlns/features/v1.5.0"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://karaf.apache.org/xmlns/features/v1.5.0 http://karaf.apache.org/xmlns/features/v1.5.0">
@@ -17,17 +17,16 @@
     <repository>mvn:hu.blackbelt.judo.platform/judo-platform-karaf-features/${judo-platform-version}/xml/features</repository>
     <repository>mvn:hu.blackbelt.judo.platform/judo-platform-sdk-karaf-features/${judo-platform-version}/xml/features</repository>
 
-    <feature name="tatami-tests-prototype" version="${project.version}" description="JUDO tatami-tests" install="false">
+    <feature name="tatami-jsl-tests-prototype" version="${project.version}" description="JUDO tatami-jsl-tests" install="false">
         <feature>pax-cdi-weld</feature>
         <feature>judo-platform-default-sdk</feature>
     </feature>
 
-    <feature name="tatami-tests-ActionGroupTest" version="${project.version}" description="ActionGroupTest" install="false">
-        <feature>tatami-tests-prototype</feature>
+    <feature name="tatami-jsl-tests-ActionGroupTest" version="${project.version}" description="ActionGroupTest" install="false">
+        <feature>tatami-jsl-tests-prototype</feature>
 
         <bundle>mvn:hu.blackbelt.judo.tatami.jsl.itests/actiongrouptest-application-model/${ActionGroupTest-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami.jsl.itests/actiongrouptest-application-rest/${ActionGroupTest-version}</bundle>
-        <bundle>mvn:hu.blackbelt.judo.tatami.jsl.itests/actiongrouptest-application-model/${ActionGroupTest-version}/jar/script2operation</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami.jsl.itests/actiongrouptest-application-sdk/${ActionGroupTest-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami.jsl.itests/actiongrouptest-application-internal/${ActionGroupTest-version}</bundle>
         <bundle>mvn:hu.blackbelt.judo.tatami.jsl.itests/actiongrouptest-application-app/${ActionGroupTest-version}</bundle>
@@ -36,10 +35,10 @@
     </feature>
 
 
-    <feature name="tatami-tests-all" version="${project.version}" description="JUDO tatami-tests" install="false">
-        <feature>tatami-tests-prototype</feature>
+    <feature name="tatami-jsl-tests-all" version="${project.version}" description="JUDO tatami-jsl-tests" install="false">
+        <feature>tatami-jsl-tests-prototype</feature>
 
-        <feature>tatami-tests-ActionGroupTest</feature>
+        <feature>tatami-jsl-tests-ActionGroupTest</feature>
     </feature>
 
 </features>
