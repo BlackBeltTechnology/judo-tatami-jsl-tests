@@ -115,7 +115,7 @@ transfer AstronomerTransfer(Astronomer astronomer) {
 transfer StarTransfer(Star star) {
     field String name <=> star.name;
 
-    relation PlanetTransfer[] planets <= star.planets eager:true create:true delete:true update:true;
+    relation PlanetTransfer[] planets <= star.planets create:true delete:true update:true;
 
     // TODO observations
     // TODO last observation
@@ -221,7 +221,7 @@ view MatterView(MatterTransfer m) {
     widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
 }
 
-table MatterTable(MatterTransfer m) {
+row MatterRow(MatterTransfer m) {
     column MatterType type <= m.type label: "Type" icon: "chart-bubble";
     column MassType mass <= m.mass label: "Mass" icon: "blur";
     column LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
@@ -243,7 +243,7 @@ view AstronomerView(AstronomerTransfer a) {
 
 }
 
-table AstronomerTable(AstronomerTransfer a) {
+row AstronomerRow(AstronomerTransfer a) {
     column String name <= a.name label: "Name";
     column Date born <= a.born label: "Born";
 }
@@ -267,7 +267,7 @@ view StarView(StarTransfer s) {
 
 }
 
-table StarTable(StarTransfer s) {
+row StarRow(StarTransfer s) {
     column String name <= s.name label: "Name";
 }
 
@@ -294,13 +294,13 @@ view PlanetView(PlanetTransfer p) {
             widget Boolean peaceful <= p.peaceful label: "Peaceful";
         }
         group Right {
-            // creatures table
+            // TODO creatures table
         }
     }
 
 }
 
-table PlanetTable(PlanetTransfer s) {
+row PlanetTable(PlanetTransfer s) {
     column String name <= s.name label: "Name";
 }
 
@@ -308,7 +308,7 @@ table PlanetTable(PlanetTransfer s) {
 
 form GalaxyForm(GalaxyTransfer g) {
     widget String name <= g.name icon: "atom-variant";
-    widget Boolean real <= g.real icon: "check_box";
+    widget Boolean real <= g.real icon: "check_box"; // TODO cannot be
     widget String constellation <= g.constellation icon: "star";
     widget Boolean nakedEye <= g.nakedEye icon: "check_box";
     widget Double magnitude <= g.magnitude icon: "star-outline";
@@ -335,14 +335,15 @@ view GalaxyView(GalaxyTransfer g) {
             //link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO frontend build error
         }
         group Matter width: 12 {
-            table MatterTable matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO link instead of table
+            //table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO mask error
+
             // TODO matters action
        }
 
     }
 }
 
-table GalaxyTable(GalaxyTransfer g) {
+row GalaxyRow(GalaxyTransfer g) {
     column String name <= g.name;
     column Boolean real <= g.real;
     column String constellation <= g.constellation;
@@ -361,7 +362,7 @@ actor God {
 
 // Menu
 menu GodApp(God god) {
-    table GalaxyTable galaxies <= god.galaxy form:GalaxyForm view:GalaxyView;
+    table GalaxyRow[] galaxies <= god.galaxy form:GalaxyForm view:GalaxyView;
 }
 
 
