@@ -198,7 +198,7 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     //relation StarTransfer[] stars <= galaxy.stars eager:true create:true delete:true update:true;
 
     relation MatterTransfer[] matter <= galaxy.matter create:true delete:true update:true;
-    //relation AstronomerTransfer astronomer <= galaxy.discoverer eager:true create:true delete:true update:true;
+    relation AstronomerTransfer astronomer <= galaxy.discoverer eager:true create:true delete:true update:true;
 
     // TODO actions
 
@@ -332,15 +332,14 @@ view GalaxyView(GalaxyTransfer g) {
         }
        group Discoverer width: 12 {
             widget Timestamp discovered <= g.discovered icon: "schedule";
-            //link AstronomerView astronomer <= g.astronomer icon: "related";
+            //link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO frontend build error
         }
         group Matter width: 12 {
-            table MatterTable matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm;
+            table MatterTable matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO link instead of table
             // TODO matters action
        }
 
     }
-
 }
 
 table GalaxyTable(GalaxyTransfer g) {
