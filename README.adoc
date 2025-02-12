@@ -2,7 +2,7 @@
 :toc: left
 :sectnums:
 
-# Judo Tatami Tests
+# Judo JSL Tatami Tests
 
 The goal of this project is to execute small models as a showreel for testing purposes.
 
@@ -109,7 +109,7 @@ The build switches can be called with `-D` parameters.
 Three categories of switches are defined. The first group is related to the profiles which are defined with the
 `judo-tatami-jsl-tests` project. The second is the model's profiles. The third is the generated application's profiles. The
 details of the second and third group of switches are documented in
-https://github.com/BlackBeltTechnology/judo-esm-fullstack-project-template/blob/develop/README.adoc[archetype]
+https://github.com/BlackBeltTechnology/judo-jsl-fullstack-karaf-project-template/blob/develop/README.adoc[archetype]
 project and in the generated application itself. The switches can be added to maven with `-D` prefix.
 
 
@@ -137,15 +137,13 @@ These switches can be applied only when `skipModelModules` isn't applied.
  - `skipSchema` - Do not create schema evolution
 
  - `skipFrontend` - Do not compile frontend project. It will ignore the frontend model and
-   flutter compilation too.
+   react compilation too.
 
  - `skipDocker` - Do not create docker image
 
  - `skipKaraf` - Do not create karaf build for application.
 
  - `skipFrontendModel` - Skip frontend model (UI) model building
-
- - `skipFlutter` - Skips the flutter application building
 
  - `skipDist`: In actor's frontend project. Use this profile option to skip web build for the project. When the
    application is run by Android Studio or other IDE, this is not necessary.
@@ -161,7 +159,7 @@ These switches can be applied only when `skipModelModules` isn't applied.
 
 ## Add new model
 
-Any `JUDO Desinger` created model can be added, by copying the project. After that, the following steps have to be made:
+Any `JSL plaint text` model can be added, by copying the project. After that, the following steps have to be made:
 
 1. Add new model and mode's actor to `test-models.yaml`
 2. Execute `regenerate-project.sh`.
@@ -191,76 +189,6 @@ playwright/helpers/TableHelper.ts
 
 ## Test Models
 
-### Sandbox
-This model contains no model elements whatsoever (except the default types etc.). Its only propose is to have a copy-able empty project and an instantly accessible place to try out new features.
-
-This model is not connected to karaf features, therefore cannot be run with `run.sh` and is not visible to CI operations.
-
-IMPORTANT: changes made in this model shall not be pushed to repository!
-
-`untrack-changes.sh` in Sandbox folder can be used to tell git to ignore changes made inside Sandbox. To start track changes again run `untrack-changes.sh off`
-
 ### http://localhost:8181/ActionGroupTest/actiongrouptest__god/[ActionGroupTest]
 This test model was created to test the new button widget that groups certain actions as described in the issue https://blackbelt.atlassian.net/browse/JNG-2594[JNG-2594].
 
-### CRUDActionsTest
-This test model was created to test all kinds of CRUD actions.
-There are three actors, which all have two menu items, "Single" and "Many". "Single" items have single relations, "Many" items have many relations.
-All CRUD flags are enabled, so all possible operations are generated.
-The three applications are:
-
-:actor: http://localhost:8181/CRUDActionsTest/crudactionstest__actors__actor
-:single: http://localhost:8181/CRUDActionsTest/crudactionstest__actors__collections__collectiondashboardactor
-:collection: http://localhost:8181/CRUDActionsTest/crudactionstest__actors__singles__singledashboardactor
-
-* {actor}[Actor]
-* {single}[CollectionDashboardActor]
-* {collection}[SingleDashboardActor]
-
-### http://localhost:8181/RelationTest/relation_test__actor/[RelationTest]
-The purpose of this model is to showcase all combinations of relations and their CRUD actions. Including
-nested tables, links, and CRUD operations.
-
-### http://localhost:8181/CardsAndLabelsTest/cardsandlabelstest__skillmanager/[CardsAndLabelsTest]
-The purpose of this test model is to test design features, especially card groups and group labels.
-The related issue is https://blackbelt.atlassian.net/browse/JNG-2668[JNG-2668]
-
-### http://localhost:8181/OperationParametersTest/operationparameterstest__actor/[OperationParametersTest]
-This test model was created to test operation input and output pages. This test model includes operations with mapped and unmapped inputs and outputs, along with mandatory and conditional confirmations.
-It also includes an operation that has both input and output.
-Run the application. Select "Gardeners" menu item to test operation inputs. Select a "Gardener" and try all operations on its VIEW page. These operations create "Garden" objects. The menu item "Gardens" is created to review the "Garden" objects created by the mentioned operations.
-There is also an operation here that has both input and output.
-Select "Florists" menu item to test operation outputs. Select a "Florist" andn try all operations on its VIEW page.
-
-
-### http://localhost:8181/BidirectionalRangeTest/bidirectionalrangetest__actor/#/[SimpleOrderManagement]
-This model was created to represents a simple appilcation with registration and very simple order management
-There are two actors, one is for registration - it can be accessed without any authentication. The other one is for the registered users, and have to login with email address and password is same as email address.
-When a new user is registered, it is created in the authentication system too, and can be used in customer application.
-Two user created by default `test1@bb.hu` and `test2@bb.hu`.
-
-:registration: http://localhost:8181/SimpleOrderManagement/simpleordermanagement__registration
-:customer: http://localhost:8181/SimpleOrderManagement/simpleordermanagement__customer
-
-### ApplicationSelectionTest
-This model was created to showcase the application selector functionality of the frontend app.
-
-- Actors which don't have realms see each other
-- Actors with the same realm see each other
-- Actors without realm or consisting alone in a realm don't have an app selector
-
-*No realm:*
-
-ActorAnon1, ActorAnon2
-
-*COOL_STORY realm:*
-
-ActorWithRealm (`user1@test.hu`), ActorWithSameRealm (`user2@test.hu`)
-
-*OTHER_STORY realm:*
-
-ActorWithOtherRealm (`user3@test.hu`)
-
-### http://localhost:8181/DebateTest/debatetest__actor/[DebateTest]
-This model represents a debate tree, where Pro/Cons can be managed as arguments, and all Pro/Con is an argument which
-can contains other Pro/Con arguments recursively.

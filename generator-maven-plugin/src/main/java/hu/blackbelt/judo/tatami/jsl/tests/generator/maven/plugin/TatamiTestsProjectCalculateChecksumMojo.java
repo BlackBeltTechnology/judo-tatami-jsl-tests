@@ -12,7 +12,7 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 public class TatamiTestsProjectCalculateChecksumMojo extends AbstractTatamiTestsProjectMojo {
 
     @Override
-    public void performExecutionOnEsmParameters(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder psmGeneratorParameterBuilder) throws Exception {
+    public void performExecutionOnJslParameters(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder psmGeneratorParameterBuilder) throws Exception {
         TatamiTestModelGenerator.recalculateChecksumForDirectory(psmGeneratorParameterBuilder);
     }
 }

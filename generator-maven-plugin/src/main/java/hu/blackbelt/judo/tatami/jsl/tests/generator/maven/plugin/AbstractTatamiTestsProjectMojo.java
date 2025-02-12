@@ -67,7 +67,7 @@ public abstract class AbstractTatamiTestsProjectMojo extends AbstractMojo {
     Set<URL> classPathUrls = new HashSet<>();
 
 
-    public abstract void performExecutionOnEsmParameters(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder builder) throws Exception;
+    public abstract void performExecutionOnJslParameters(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder builder) throws Exception;
 
 
     public TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder addTestModels(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder tatamiTestsModelGeneratorParameterBuilder) throws MojoExecutionException, IOException {
@@ -108,7 +108,7 @@ public abstract class AbstractTatamiTestsProjectMojo extends AbstractMojo {
                 .targetDirectoryResolver(() -> destination)
                 .actorTypeTargetDirectoryResolver(a -> destination);
         try {
-            performExecutionOnEsmParameters(tatamiTestsModelGeneratorParameterBuilder);
+            performExecutionOnJslParameters(tatamiTestsModelGeneratorParameterBuilder);
         } catch (URISyntaxException e) {
             throw new MojoExecutionException("Invalid URL: ", e);
         } catch (IOException e) {

@@ -45,7 +45,7 @@ public class TatamiTestsProjectGenerateMojo extends AbstractTatamiTestsProjectMo
     private List<String> scanPackages;
 
     @Override
-    public void performExecutionOnEsmParameters(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder tatamiTestsModelGeneratorParameterBuilder) throws Exception {
+    public void performExecutionOnJslParameters(TatamiTestsModelGeneratorParameter.TatamiTestsModelGeneratorParameterBuilder tatamiTestsModelGeneratorParameterBuilder) throws Exception {
         LinkedHashMap<String, URI> uriMap = new LinkedHashMap<>();
         if (uris != null) {
             for (String uri : uris) {

@@ -11,7 +11,7 @@
 
     <artifactId>hu.blackbelt.judo.tatami.jsl.itests.generator.template</artifactId>
     <packaging>bundle</packaging>
-    <name>JUDO Tatami Tests Generator Template</name>
+    <name>JUDO JSL Tatami Tests Generator Template</name>
 
     <build>
         <plugins>

@@ -31,7 +31,7 @@
                             <goal>copy-resources</goal>
                         </goals>
                         <configuration>
-                            <outputDirectory>${basedir}/target/classes/tatami/esm2project</outputDirectory>
+                            <outputDirectory>${basedir}/target/classes/tatami/jsl2project</outputDirectory>
                             <resources>
                                 <resource>
                                     <directory>src/main/epsilon</directory>
