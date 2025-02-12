@@ -1,0 +1,49 @@
+<!--
+ G E N E R A T E D    C L A S S
+ ==============================
+ Factory expression: #model
+ Path expression: '/models/pom.xml'
+ Template name: models/pom.xml
+ Base URL: mvn:hu.blackbelt.judo.tatami.jsl.itests:hu.blackbelt.judo.tatami.jsl.itests.generator.template:1.0.0-SNAPSHOT
+ Template file: models/pom.xml.hbs
+ Debug: true
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>hu.blackbelt.judo.tatami.jsl.itests</groupId>
+        <artifactId>hu.blackbelt.judo.tatami.jsl.itests</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>hu.blackbelt.judo.tatami.jsl.itests.models</artifactId>
+    <packaging>pom</packaging>
+
+    <profiles>
+        <profile>
+            <id>model-modules</id>
+            <activation>
+                <property>
+                    <name>modelModules</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <modules>
+                <module>ActionGroupTest</module>
+            </modules>
+        </profile>
+        <profile>
+            <id>application-modules</id>
+            <activation>
+                <property>
+                    <name>applicationModules</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <modules>
+                <module>ActionGroupTest/application</module>
+            </modules>
+        </profile>
+    </profiles>
+</project>
