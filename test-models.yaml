@@ -1,0 +1,7 @@
+models:
+  - name: ActionGroupTest
+    actors:
+      - name: ActionGroupTest::God
+        testActor: true
+    playwrightTest: true
+
