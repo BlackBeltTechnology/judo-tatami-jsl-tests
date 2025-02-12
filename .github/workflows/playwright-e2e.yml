@@ -108,22 +108,22 @@ jobs:
 
       - name: 🛠 Install dependencies for ActionGroupTest
         run: pnpm install
-        working-directory: ./models/ActionGroupTest/application/e2e/action_group_test__god__god/playwright
+        working-directory: ./models/ActionGroupTest/application/e2e/action_group_test__god/playwright
 
       - name: 🛠 Install Playwright Browsers for ActionGroupTest
         run: pnpm exec playwright install --with-deps
-        working-directory: ./models/ActionGroupTest/application/e2e/action_group_test__god__god/playwright
+        working-directory: ./models/ActionGroupTest/application/e2e/action_group_test__god/playwright
 
       - name: ⌛ Run Playwright tests on ActionGroupTest
         run: pnpm run test
-        working-directory: ./models/ActionGroupTest/application/e2e/action_group_test__god__god/playwright
+        working-directory: ./models/ActionGroupTest/application/e2e/action_group_test__god/playwright
 
-      - name: ⬆️ Upload reports of ActionGroupTest - action_group_test__god__god
+      - name: ⬆️ Upload reports of ActionGroupTest - action_group_test__god
         uses: actions/upload-artifact@v4.4.0
         if: always()
         with:
-          name: playwright-report-ActionGroupTest-action_group_test__god__god
-          path: ./models/ActionGroupTest/application/e2e/action_group_test__god__god/playwright/playwright-report/
+          name: playwright-report-ActionGroupTest-action_group_test__god
+          path: ./models/ActionGroupTest/application/e2e/action_group_test__god/playwright/playwright-report/
           retention-days: 10
 
 
