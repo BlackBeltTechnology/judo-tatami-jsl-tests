@@ -322,7 +322,7 @@ view GalaxyView(GalaxyTransfer g) {
 
     group Galaxy {
         //group Stars width: 6 {
-            //table StarRow[] stars <= g.stars view: StarView form:StarForm;  // TODO mask error
+            //table StarRow[] stars <= g.stars view: StarView form:StarForm;  // TODO https://blackbelt.atlassian.net/browse/JNG-6171 mask error
         //}
         group About  width: 6 {
             widget String constellation <= g.constellation icon: "star";
@@ -332,10 +332,10 @@ view GalaxyView(GalaxyTransfer g) {
         }
        group Discoverer width: 12 {
             widget Timestamp discovered <= g.discovered icon: "schedule";
-            //link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO frontend build error
+            link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO https://blackbelt.atlassian.net/browse/JNG-6172 no properties error
         }
         group Matter width: 12 {
-            //table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO mask error
+            //table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO https://blackbelt.atlassian.net/browse/JNG-6171 mask error
 
             // TODO matters action
        }
