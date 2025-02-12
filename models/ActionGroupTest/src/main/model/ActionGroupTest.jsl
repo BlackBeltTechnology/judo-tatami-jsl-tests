@@ -332,7 +332,7 @@ view GalaxyView(GalaxyTransfer g) {
         }
        group Discoverer width: 12 {
             widget Timestamp discovered <= g.discovered icon: "schedule";
-            link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO https://blackbelt.atlassian.net/browse/JNG-6172 no properties error
+            //link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO https://blackbelt.atlassian.net/browse/JNG-6172 no properties error
         }
         group Matter width: 12 {
             //table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO https://blackbelt.atlassian.net/browse/JNG-6171 mask error
