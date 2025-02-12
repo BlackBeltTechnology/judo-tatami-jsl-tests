@@ -1,0 +1,368 @@
+model ActionGroupTest;
+
+////
+// types
+////
+
+
+type boolean Boolean;
+type date Date;
+type numeric Integer scale: 0 precision: 9;
+type numeric Double scale: 4 precision: 10;
+type string String min-size: 0 max-size: 255;
+type timestamp Timestamp;
+
+type string LowerCaseString  regex: "^[a-z]*$" min-size: 0 max-size: 127;
+type numeric MassType precision: 12 scale: 2;
+
+enum MatterType {
+    dark=1;
+    interstellarMedium=2;
+    intergalacticDust=3;
+}
+
+////
+// Entity Layer
+////
+
+entity Astronomer {
+    field String name;
+    field Date born;
+}
+
+entity Star {
+    field String name;
+
+    field Planet[] planets;
+
+    // observations
+    // last observation
+}
+
+entity Planet {
+    field String name;
+    field Boolean peaceful;
+    field Boolean habitable;
+    field Boolean inhabited <= self.creatures.size() != 0;
+
+    relation Creature[] creatures opposite: planet;
+
+    //actions
+}
+
+entity Creature {
+    field String name default: "Creature";
+    identifier Integer id default: Creature.all().size() + 1;
+
+    relation Planet planet opposite: creatures;
+
+    // actions
+}
+
+entity Matter {
+    field MatterType type;
+    field MassType mass;
+    field LowerCaseString shortName;
+}
+
+entity Message {
+    field String message;
+}
+
+entity Sign {
+    field String sign;
+    field Boolean supernatural;
+
+    relation Creature[] creatures;
+}
+
+entity Galaxy {
+    field String name;
+    field MassType darkMatter <= self.matter.filter(m | m.type == MatterType#dark).sum(m | m.mass);
+    field MassType intergalacticDust <= self.matter.filter(m | m.type == MatterType#intergalacticDust).sum(m | m.mass);
+    field MassType interstellarMedium <= self.matter.filter(m | m.type == MatterType#interstellarMedium).sum(m | m.mass);
+    field String constellation;
+    field Boolean nakedEye;
+    field Double magnitude;
+    field String originOfName;
+    field Boolean real;
+    field Timestamp discovered;
+
+    field Star[] stars;
+
+    relation Matter[] matter;
+    relation Astronomer discoverer;
+
+    // actions
+}
+
+
+////
+// Transfer Layer
+////
+
+transfer AstronomerTransfer(Astronomer astronomer) {
+    field String name <=> astronomer.name;
+    field Date born <=> astronomer.born;
+
+    // TODO transient messages (single, collection, derived)
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+transfer StarTransfer(Star star) {
+    field String name <=> star.name;
+
+    relation PlanetTransfer[] planets <= star.planets create:true delete:true update:true;
+
+    // TODO observations
+    // TODO last observation
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+transfer PlanetTransfer(Planet planet) {
+    field String name <=> planet.name;
+    field Boolean peaceful <=> planet.peaceful;
+    field Boolean habitable <=> planet.habitable;
+    field Boolean inhabited <= planet.inhabited;
+
+    relation CreatureTransfer[] creatures <= planet.creatures eager:true create:true delete:true update:true;
+
+    // TODO actions
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+transfer CreatureTransfer(Creature creature) {
+    field String name default: "Creature";
+    field Integer id <=> creature.id default: Creature.all().size() + 1;
+
+    relation PlanetTransfer planet <= creature.planet create:true delete:true update:true;
+
+    // TODO actions
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+transfer MatterTransfer(Matter matter) {
+    field MatterType type <=> matter.type;
+    field MassType mass <=> matter.mass;
+    field LowerCaseString shortName <=> matter.shortName;
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+transfer MessageTransfer(Message m) {
+    field String message <=> m.message;
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+transfer SignTransfer(Sign s) {
+    field String sign <=> s.sign;
+    field Boolean supernatural <=> s.supernatural;
+
+    relation CreatureTransfer[] creatures <= s.creatures eager:true create:true delete:true update:true;
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+
+transfer GalaxyTransfer(Galaxy galaxy) {
+    field String name <=> galaxy.name;
+    field MassType darkMatter <= galaxy.darkMatter;
+    field MassType intergalacticDust <= galaxy.intergalacticDust;
+    field MassType interstellarMedium <= galaxy.interstellarMedium;
+    field String constellation <= galaxy.constellation;
+    field Boolean nakedEye <= galaxy.nakedEye;
+    field Double magnitude <= galaxy.magnitude;
+    field String originOfName <= galaxy.originOfName;
+    field Boolean real <= galaxy.real;
+    field Timestamp discovered <= galaxy.discovered;
+
+    //relation StarTransfer[] stars <= galaxy.stars eager:true create:true delete:true update:true;
+
+    relation MatterTransfer[] matter <= galaxy.matter create:true delete:true update:true;
+    relation AstronomerTransfer astronomer <= galaxy.discoverer eager:true create:true delete:true update:true;
+
+    // TODO actions
+
+    event create createOn;
+    event update updateOn;
+    event delete deleteOn;
+}
+
+// Matter UI
+
+form MatterForm(MatterTransfer m) {
+    widget MatterType type <= m.type label: "Type" icon: "chart-bubble";
+    widget MassType mass <= m.mass label: "Mass" icon: "blur";
+    widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+}
+
+view MatterView(MatterTransfer m) {
+    widget MatterType type <= m.type label: "Type" icon: "chart-bubble";
+    widget MassType mass <= m.mass label: "Mass" icon: "blur";
+    widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+}
+
+row MatterRow(MatterTransfer m) {
+    column MatterType type <= m.type label: "Type" icon: "chart-bubble";
+    column MassType mass <= m.mass label: "Mass" icon: "blur";
+    column LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+}
+
+// Astronomer UI
+
+form AstronomerForm(AstronomerTransfer a) {
+    widget String name <= a.name label: "Name";
+    widget Date born <= a.born label: "Born";
+
+    // TODO messages
+
+}
+
+view AstronomerView(AstronomerTransfer a) {
+    widget String name <= a.name label: "Name";
+    widget Date born <= a.born label: "Born";
+
+}
+
+row AstronomerRow(AstronomerTransfer a) {
+    column String name <= a.name label: "Name";
+    column Date born <= a.born label: "Born";
+}
+
+// Star UI
+
+form StarForm(StarTransfer s) {
+    widget String name <= s.name label: "Name";
+
+    // TODO observations
+
+}
+
+view StarView(StarTransfer s) {
+    widget String name <= s.name label: "Name";
+
+    //table PlanetTable planets <= s.planets icon: "earth" label:"planets" view:PlanetView; // row actions
+
+    // TODO observations
+
+
+}
+
+row StarRow(StarTransfer s) {
+    column String name <= s.name label: "Name";
+}
+
+
+// Planet UI
+
+form PlanetForm(PlanetTransfer p) {
+    widget String name <= p.name label: "Name";
+}
+
+view PlanetView(PlanetTransfer p) {
+
+    group H1  {
+        // actions
+        group actionGroup {
+            // actions
+        }
+    }
+    group H2 {
+        group Left {
+            widget String name <= p.name label: "Name";
+            widget Boolean habitable <= p.habitable label: "Habitable";
+            widget Boolean inhabited <= p.inhabited label: "Inhabited";
+            widget Boolean peaceful <= p.peaceful label: "Peaceful";
+        }
+        group Right {
+            // TODO creatures table
+        }
+    }
+
+}
+
+row PlanetTable(PlanetTransfer s) {
+    column String name <= s.name label: "Name";
+}
+
+// Galaxy UI
+
+form GalaxyForm(GalaxyTransfer g) {
+    widget String name <= g.name icon: "atom-variant";
+    widget Boolean real <= g.real icon: "check_box"; // TODO cannot be
+    widget String constellation <= g.constellation icon: "star";
+    widget Boolean nakedEye <= g.nakedEye icon: "check_box";
+    widget Double magnitude <= g.magnitude icon: "star-outline";
+    widget String originOfName <= g.originOfName icon: "weather-night";
+    widget Timestamp discovered <= g.discovered icon: "schedule";
+    //link AstronomerView astronomer <= g.astronomer icon: "related";
+}
+
+view GalaxyView(GalaxyTransfer g) {
+    widget String name <= g.name;
+
+    group Main {
+        //group Stars width: 6 {
+            //table StarTable stars <= g.stars view: StarView form:StarForm;
+        //}
+        group About width: 6 {
+            widget String constellation <= g.constellation icon: "star";
+            widget Double magnitude <= g.magnitude icon: "star-outline";
+            widget Boolean nakedEye <= g.nakedEye icon: "check_box";
+            widget String originOfName <= g.originOfName icon: "weather-night";
+        }
+       group Discoverer width: 12 {
+            widget Timestamp discovered <= g.discovered icon: "schedule";
+            //link AstronomerView astronomer <= g.astronomer icon: "related"; // TODO frontend build error
+        }
+        group Matter width: 12 {
+            //table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm; // TODO mask error
+
+            // TODO matters action
+       }
+
+    }
+}
+
+row GalaxyRow(GalaxyTransfer g) {
+    column String name <= g.name;
+    column Boolean real <= g.real;
+    column String constellation <= g.constellation;
+    column Boolean nakedEye <= g.nakedEye;
+    column Double magnitude <= g.magnitude;
+    column String originOfName <= g.originOfName;
+    column Timestamp discovered <= g.discovered;
+}
+
+// Actor
+
+actor God {
+    access GalaxyTransfer[] galaxy <= Galaxy.all() create delete update;
+}
+
+
+// Menu
+menu GodApp(God god) {
+    table GalaxyRow[] galaxies <= god.galaxy form:GalaxyForm view:GalaxyView;
+}
+
+
