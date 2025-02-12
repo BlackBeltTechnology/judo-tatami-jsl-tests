@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>hu.blackbelt.judo.tatami.jsl.itests</groupId>
+        <artifactId>hu.blackbelt.judo.tatami.jsl.itests</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+
+    <artifactId>hu.blackbelt.judo.tatami.jsl.itests.generator.template</artifactId>
+    <packaging>bundle</packaging>
+    <name>JUDO JSL Tatami Tests Generator Template</name>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-generator-commons</artifactId>
+            <version>${judo-generator-commons-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami.jsl.itests</groupId>
+            <artifactId>hu.blackbelt.judo.tatami.jsl.itests.generator.engine</artifactId>
+            <version>${revision}</version>
+            <scope>compile</scope>
+        </dependency>
+    </dependencies>
+</project>
