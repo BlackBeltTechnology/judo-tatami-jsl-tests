@@ -131,7 +131,7 @@ transfer PlanetTransfer(Planet planet) {
     field Boolean habitable <=> planet.habitable;
     field Boolean inhabited <= planet.inhabited;
 
-    relation CreatureTransfer[] creatures <= planet.creatures eager:true create:true delete:true update:true;
+    //relation CreatureTransfer[] creatures <= planet.creatures eager:true create:true delete:true update:true; // TODO Cause recursion error during ui transformations
 
     // TODO actions
 
@@ -188,14 +188,14 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     field MassType darkMatter <= galaxy.darkMatter;
     field MassType intergalacticDust <= galaxy.intergalacticDust;
     field MassType interstellarMedium <= galaxy.interstellarMedium;
-    field String constellation <= galaxy.constellation;
-    field Boolean nakedEye <= galaxy.nakedEye;
-    field Double magnitude <= galaxy.magnitude;
-    field String originOfName <= galaxy.originOfName;
-    field Boolean real <= galaxy.real;
-    field Timestamp discovered <= galaxy.discovered;
+    field String constellation <=> galaxy.constellation;
+    field Boolean nakedEye <=> galaxy.nakedEye;
+    field Double magnitude <=> galaxy.magnitude;
+    field String originOfName <=> galaxy.originOfName;
+    field Boolean real <=> galaxy.real;
+    field Timestamp discovered <=> galaxy.discovered;
 
-    //relation StarTransfer[] stars <= galaxy.stars eager:true create:true delete:true update:true;
+    relation StarTransfer[] stars <= galaxy.stars eager:true create:true delete:true update:true;
 
     relation MatterTransfer[] matter <= galaxy.matter create:true delete:true update:true;
     relation AstronomerTransfer astronomer <= galaxy.discoverer eager:true create:true delete:true update:true;
@@ -260,7 +260,7 @@ form StarForm(StarTransfer s) {
 view StarView(StarTransfer s) {
     widget String name <= s.name label: "Name";
 
-    //table PlanetTable planets <= s.planets icon: "earth" label:"planets" view:PlanetView; // row actions
+    //table PlanetRow planets <= s.planets icon: "earth" label:"planets" view:PlanetView; // row actions
 
     // TODO observations
 
@@ -300,7 +300,7 @@ view PlanetView(PlanetTransfer p) {
 
 }
 
-row PlanetTable(PlanetTransfer s) {
+row PlanetRow(PlanetTransfer s) {
     column String name <= s.name label: "Name";
 }
 
@@ -308,7 +308,7 @@ row PlanetTable(PlanetTransfer s) {
 
 form GalaxyForm(GalaxyTransfer g) {
     widget String name <= g.name icon: "atom-variant";
-    widget Boolean real <= g.real icon: "check_box"; // TODO cannot be
+    widget Boolean real <= g.real icon: "check_box";
     widget String constellation <= g.constellation icon: "star";
     widget Boolean nakedEye <= g.nakedEye icon: "check_box";
     widget Double magnitude <= g.magnitude icon: "star-outline";
@@ -320,11 +320,11 @@ form GalaxyForm(GalaxyTransfer g) {
 view GalaxyView(GalaxyTransfer g) {
     widget String name <= g.name;
 
-    group Main {
+    group Galaxy {
         //group Stars width: 6 {
-            //table StarTable stars <= g.stars view: StarView form:StarForm;
+            //table StarRow[] stars <= g.stars view: StarView form:StarForm;  // TODO mask error
         //}
-        group About width: 6 {
+        group About  width: 6 {
             widget String constellation <= g.constellation icon: "star";
             widget Double magnitude <= g.magnitude icon: "star-outline";
             widget Boolean nakedEye <= g.nakedEye icon: "check_box";
