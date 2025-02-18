@@ -120,7 +120,10 @@ transfer AstronomerTransfer(Astronomer astronomer) {
 transfer StarTransfer(Star star) {
     field String name <=> star.name;
 
-    relation PlanetTransfer[] planets <= star.planets eager create delete update;
+	
+	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
+	// Should be eager
+    relation PlanetTransfer[] planets <= star.planets create delete update;
 
     // TODO observations
     // TODO last observation
@@ -132,11 +135,13 @@ transfer StarTransfer(Star star) {
 
 transfer PlanetTransfer(Planet planet) {
     field String name <=> planet.name;
-    field Boolean peaceful <=> planet.peaceful;
-    field Boolean habitable <=> planet.habitable;
-    field Boolean inhabited <= planet.inhabited;
-
-    relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() eager delete update;
+    field Boolean peaceful <= planet.peaceful;
+    field Boolean habitable <= planet.habitable;
+    field Boolean inhabited <= planet.habitable and planet.creatures.size() > 0;
+    
+	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
+	// TODO should be eager
+    relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() create delete update;
 
     // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
 
@@ -153,7 +158,7 @@ transfer CreatureTransfer(Creature creature) {
     field Integer rewarded <=> creature.rewarded default: 0;
     field Integer signs <=> creature.signs default: 0;
 
-    relation PlanetTransfer planet <= creature.planet choices:Planet.all();
+    relation PlanetTransfer planet <= creature.planet choices:Planet.all() create update delete;
 
     // TODO actions (hateGod, loveGod, talkToGod)
 
@@ -210,10 +215,28 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     relation AstronomerTransfer astronomer <= galaxy.discoverer choices: Astronomer.all() eager create delete update;
 
     // TODO actions (createInterstellarMedium, createDarkMatter, createIntergalacticDust)
+    action void createInterstellarMedium(MatterCreator matterCreator);
+    action void createDarkMatter(MatterCreator matterCreator);
+    action void createIntergalacticDust(MatterCreator matterCreator);
 
     event create createOn;
     event update updateOn;
     event delete deleteOn;
+}
+
+
+transfer MatterCreator {
+	field MassType mass;
+	field LowerCaseString shortNote;
+}
+
+////
+// UI
+////
+
+form MatterCreatorForm(MatterCreator m) {
+	widget MassType mass <= m.mass label: "Mass" icon: "blur";
+    widget LowerCaseString shortName <= m.shortNote label: "shortName" icon: "scatter-plot-outline";
 }
 
 // Matter UI
@@ -294,7 +317,7 @@ view CreatureView(CreatureTransfer c) {
 	widget Integer rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
 	widget Integer punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
-	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet"; // TODO represent as buttom/link to the view instead of inline relation (no form or selector is relevant here)
+	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm selector:PlanetRow; // TODO represent as buttom/link to the view instead of inline relation (no form or selector is relevant here)
 	
 }
 
@@ -312,24 +335,24 @@ form PlanetForm(PlanetTransfer p) {
     widget String name <= p.name label: "Name";
 }
 
-view PlanetView(PlanetTransfer p) dialog:true {
+view PlanetView(PlanetTransfer p) {
 
-    group H1 label:"" orientation:horizontal {
+    group H1 label:"" width:12 orientation:horizontal {
         // actions
         group actionGroup {
             // actions
         }
     }
-    group H2 label:"" {
-        group Left label:"" {
+    group H2 label:"" width:12 orientation:horizontal {
+        group Left label:"" width:6 stretch:true {
             widget String name <= p.name label: "Name";
-            widget Boolean habitable <= p.habitable label: "Habitable";
-            widget Boolean inhabited <= p.inhabited label: "Inhabited";
-            widget Boolean peaceful <= p.peaceful label: "Peaceful";
+            widget Boolean habitable <= p.habitable label: "Habitable"; // TODO checkbox
+            widget Boolean inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
+            widget Boolean peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
         }
-        group Right {
+        group Right label:"" width:6 {
             // TODO creatures table
-            table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView;
+           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" form:CreatureForm view: CreatureView selector:CreatureRow;
         }
     }
 
@@ -375,22 +398,30 @@ view GalaxyView(GalaxyTransfer g) {
 	    }
 
         group Discoverer icon:"telescope" width: 12 frame:true orientation:horizontal stretch:false {
-            widget Timestamp discovered <= g.discovered icon: "schedule";
+            widget Timestamp discovered <= g.discovered icon: "schedule" width:6;
             link AstronomerView astronomer <= g.astronomer icon: "related" width:6 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             // TODO No representation selector Button/Table(Inline) for single relation
             // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
         }
 
         group Matter width: 12 frame:true orientation:horizontal {
-            table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm selector:MatterRow width: 6; // TODO It should be link instead of inline table because the transfer relation is an association
+            table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm selector:MatterRow width: 3; // TODO It should be link instead of inline table because the transfer relation is an association
         	// TODO no representation selector Table/Button/Tag/Card for collection relations
 
 
-			widget MassType darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble";
-			widget MassType intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline";
-			widget MassType interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot";
+			widget MassType darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:2;
+			widget MassType intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:2;
+			widget MassType interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:2;
 
             // TODO matters action
+            actions Matters width:3 {
+//            	    action void createInterstellarMedium(MatterCreator matterCreator);
+//    action void createDarkMatter(MatterCreator matterCreator);
+//    action void createIntergalacticDust(MatterCreator matterCreator);
+				action void createDarkMatter(MatterCreatorForm input) <= g.createDarkMatter label:"Hallo Dark Matter" icon:"chevron_right";
+				action void createIntergalacticDust(MatterCreatorForm input) <= g.createIntergalacticDust label:"Create Intergalactic Dust" icon:"chevron_right";
+				action void createInterstellarMedium(MatterCreatorForm input) <= g.createInterstellarMedium label:"Create Interstellar Medium" icon:"chevron_right";
+            }
        }
     }
 }
@@ -408,11 +439,16 @@ row GalaxyRow(GalaxyTransfer g) {
 // Actor
 
 actor God {
-    access GalaxyTransfer[] galaxy <= Galaxy.all() create delete update;
+    access GalaxyTransfer[] galaxies <= Galaxy.all() create delete update;
+    access MatterTransfer[] matteres <= Matter.all() create delete update;
+    
+    access PlanetTransfer[] planets <= Planet.all() create delete update;
 }
 
 
 // Menu
 menu GodApp(God god) {
-    table GalaxyRow[] galaxies <= god.galaxy form:GalaxyForm view:GalaxyView;
+    table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
+    table MatterRow[] matters <= god.matteres label:"Matters" icon:"flare" form:MatterForm view:MatterView;
+    table PlanetRow[] planest <= god.planets label:"Planets" icon:"flare" form:PlanetForm view:PlanetView;
 }
