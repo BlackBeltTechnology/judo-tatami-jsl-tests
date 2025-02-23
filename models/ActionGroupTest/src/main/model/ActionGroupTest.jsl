@@ -123,6 +123,7 @@ transfer StarTransfer(Star star) {
 	
 	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
 	// Should be eager
+	// https://blackbelt.atlassian.net/browse/JNG-6187
     relation PlanetTransfer[] planets <= star.planets create delete update;
 
     // TODO observations
@@ -140,7 +141,8 @@ transfer PlanetTransfer(Planet planet) {
     field Boolean inhabited <= planet.habitable and planet.creatures.size() > 0;
     
 	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
-	// TODO should be eager
+	// should be eager
+	// https://blackbelt.atlassian.net/browse/JNG-6187
     relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() create delete update;
 
     // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
@@ -214,7 +216,6 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     relation MatterTransfer[] matter <= galaxy.matter choices: Matter.all() create delete update;
     relation AstronomerTransfer astronomer <= galaxy.discoverer choices: Astronomer.all() eager create delete update;
 
-    // TODO actions (createInterstellarMedium, createDarkMatter, createIntergalacticDust)
     action void createInterstellarMedium(MatterCreator matterCreator);
     action void createDarkMatter(MatterCreator matterCreator);
     action void createIntergalacticDust(MatterCreator matterCreator);
@@ -272,7 +273,6 @@ form AstronomerForm(AstronomerTransfer a) {
 view AstronomerView(AstronomerTransfer a) {
     widget String name <= a.name label: "Name";
     widget Date born <= a.born label: "Born";
-
 }
 
 row AstronomerRow(AstronomerTransfer a) {
@@ -289,6 +289,7 @@ form StarForm(StarTransfer s) {
 
 }
 
+// TODO https://blackbelt.atlassian.net/browse/JNG-6188
 view StarView(StarTransfer s) dialog:true {
     widget String name <= s.name label: "Name";
 
@@ -317,7 +318,7 @@ view CreatureView(CreatureTransfer c) {
 	widget Integer rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
 	widget Integer punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
-	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm selector:PlanetRow; // TODO represent as buttom/link to the view instead of inline relation (no form or selector is relevant here)
+	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm selector:PlanetRow view:PlanetView; // TODO represent as button/link to the view instead of inline relation (no form or selector is relevant here)
 	
 }
 
@@ -399,25 +400,23 @@ view GalaxyView(GalaxyTransfer g) {
 
         group Discoverer icon:"telescope" width: 12 frame:true orientation:horizontal stretch:false {
             widget Timestamp discovered <= g.discovered icon: "schedule" width:6;
+            //TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
+            //TODO https://blackbelt.atlassian.net/browse/JNG-6185 not use the width parameter
             link AstronomerView astronomer <= g.astronomer icon: "related" width:6 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             // TODO No representation selector Button/Table(Inline) for single relation
             // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
         }
 
         group Matter width: 12 frame:true orientation:horizontal {
+        	// TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
             table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm selector:MatterRow width: 3; // TODO It should be link instead of inline table because the transfer relation is an association
         	// TODO no representation selector Table/Button/Tag/Card for collection relations
-
 
 			widget MassType darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:2;
 			widget MassType intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:2;
 			widget MassType interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:2;
 
-            // TODO matters action
             actions Matters width:3 {
-//            	    action void createInterstellarMedium(MatterCreator matterCreator);
-//    action void createDarkMatter(MatterCreator matterCreator);
-//    action void createIntergalacticDust(MatterCreator matterCreator);
 				action void createDarkMatter(MatterCreatorForm input) <= g.createDarkMatter label:"Hallo Dark Matter" icon:"chevron_right";
 				action void createIntergalacticDust(MatterCreatorForm input) <= g.createIntergalacticDust label:"Create Intergalactic Dust" icon:"chevron_right";
 				action void createInterstellarMedium(MatterCreatorForm input) <= g.createInterstellarMedium label:"Create Interstellar Medium" icon:"chevron_right";
@@ -440,15 +439,17 @@ row GalaxyRow(GalaxyTransfer g) {
 
 actor God {
     access GalaxyTransfer[] galaxies <= Galaxy.all() create delete update;
-    access MatterTransfer[] matteres <= Matter.all() create delete update;
+    access MatterTransfer[] matters <= Matter.all() create delete update;
     
-    access PlanetTransfer[] planets <= Planet.all() create delete update;
+    access PlanetTransfer[] planets <= Planet.all() create delete;
 }
 
 
 // Menu
 menu GodApp(God god) {
     table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
-    table MatterRow[] matters <= god.matteres label:"Matters" icon:"flare" form:MatterForm view:MatterView;
-    table PlanetRow[] planest <= god.planets label:"Planets" icon:"flare" form:PlanetForm view:PlanetView;
+    table MatterRow[] matters <= god.matters label:"Matters" icon:"flare" form:MatterForm view:MatterView;
+
+    // TODO https://blackbelt.atlassian.net/browse/JNG-6184
+    //table PlanetRow[] planets <= god.planets label:"Planets" icon:"flare" form:PlanetForm;
 }
