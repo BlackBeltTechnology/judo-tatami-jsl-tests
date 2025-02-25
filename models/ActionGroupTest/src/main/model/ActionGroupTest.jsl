@@ -15,6 +15,13 @@ type timestamp Timestamp;
 type string LowerCaseString  regex: "^[a-z]*$" min-size: 0 max-size: 127;
 type numeric MassType precision: 12 scale: 2;
 
+widget boolean BooleanWidget;
+widget date DateWidget;
+widget numeric NumericWidget;
+widget string StringWidget;
+widget timestamp TimestampWidget;
+widget enum ComboWidget;
+
 enum MatterType {
     dark=1;
     interstellarMedium=2;
@@ -123,7 +130,7 @@ transfer StarTransfer(Star star) {
 	
 	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
 	// Should be eager
-	// https://blackbelt.atlassian.net/browse/JNG-6187
+	// TODO https://blackbelt.atlassian.net/browse/JNG-6187
     relation PlanetTransfer[] planets <= star.planets create delete update;
 
     // TODO observations
@@ -142,7 +149,7 @@ transfer PlanetTransfer(Planet planet) {
     
 	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
 	// should be eager
-	// https://blackbelt.atlassian.net/browse/JNG-6187
+	// TODO https://blackbelt.atlassian.net/browse/JNG-6187
     relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() create delete update;
 
     // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
@@ -236,22 +243,22 @@ transfer MatterCreator {
 ////
 
 form MatterCreatorForm(MatterCreator m) {
-	widget MassType mass <= m.mass label: "Mass" icon: "blur";
-    widget LowerCaseString shortName <= m.shortNote label: "shortName" icon: "scatter-plot-outline";
+	widget NumericWidget mass <= m.mass label: "Mass" icon: "blur";
+    widget StringWidget shortName <= m.shortNote label: "shortName" icon: "scatter-plot-outline";
 }
 
 // Matter UI
 
 form MatterForm(MatterTransfer m) {
-    widget MatterType type <= m.type label: "Type" icon: "chart-bubble";
-    widget MassType mass <= m.mass label: "Mass" icon: "blur";
-    widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+    widget ComboWidget type <= m.type label: "Type" icon: "chart-bubble";
+    widget NumericWidget mass <= m.mass label: "Mass" icon: "blur";
+    widget StringWidget shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
 }
 
 view MatterView(MatterTransfer m) {
-    widget MatterType type <= m.type label: "Type" icon: "chart-bubble";
-    widget MassType mass <= m.mass label: "Mass" icon: "blur";
-    widget LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+    widget ComboWidget type <= m.type label: "Type" icon: "chart-bubble";
+    widget NumericWidget mass <= m.mass label: "Mass" icon: "blur";
+    widget StringWidget shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
 }
 
 row MatterRow(MatterTransfer m) {
@@ -263,16 +270,16 @@ row MatterRow(MatterTransfer m) {
 // Astronomer UI
 
 form AstronomerForm(AstronomerTransfer a) {
-    widget String name <= a.name label: "Name";
-    widget Date born <= a.born label: "Born";
+    widget StringWidget name <= a.name label: "Name";
+    widget DateWidget born <= a.born label: "Born";
 
     // TODO messages
 
 }
 
 view AstronomerView(AstronomerTransfer a) {
-    widget String name <= a.name label: "Name";
-    widget Date born <= a.born label: "Born";
+    widget StringWidget name <= a.name label: "Name";
+    widget DateWidget born <= a.born label: "Born";
 }
 
 row AstronomerRow(AstronomerTransfer a) {
@@ -283,15 +290,14 @@ row AstronomerRow(AstronomerTransfer a) {
 // Star UI
 
 form StarForm(StarTransfer s) {
-    widget String name <= s.name label: "Name";
+    widget StringWidget name <= s.name label: "Name";
 
     // TODO observations
 
 }
 
-// TODO https://blackbelt.atlassian.net/browse/JNG-6188
 view StarView(StarTransfer s) dialog:true {
-    widget String name <= s.name label: "Name";
+    widget StringWidget name <= s.name label: "Name";
 
     table PlanetRow[] planets <= s.planets icon: "earth" label:"planets" view:PlanetView form:PlanetForm; // row actions
 
@@ -307,16 +313,16 @@ row StarRow(StarTransfer s) {
 // Creature UI
 
 form CreatureForm(CreatureTransfer c) {
-    widget String name <= c.name icon: "unicorn-variant" label: "Name";
-    widget Integer id <= c.id label: "ID";
+    widget StringWidget name <= c.name icon: "unicorn-variant" label: "Name";
+    widget NumericWidget id <= c.id label: "ID";
 }
 
 view CreatureView(CreatureTransfer c) {
-	widget String name <= c.name icon:"unicorn-variant" label: "Name";
-	widget Integer id <= c.id label: "ID";
+	widget StringWidget name <= c.name icon:"unicorn-variant" label: "Name";
+	widget NumericWidget id <= c.id label: "ID";
 	
-	widget Integer rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
-	widget Integer punished <= c.punished icon: "weather-lightning" label: "Punished";
+	widget NumericWidget rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
+	widget NumericWidget punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
 	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm selector:PlanetRow view:PlanetView; // TODO represent as button/link to the view instead of inline relation (no form or selector is relevant here)
 	
@@ -333,7 +339,7 @@ row CreatureRow(CreatureTransfer c) {
 // Planet UI
 
 form PlanetForm(PlanetTransfer p) {
-    widget String name <= p.name label: "Name";
+    widget StringWidget name <= p.name label: "Name";
 }
 
 view PlanetView(PlanetTransfer p) {
@@ -346,10 +352,10 @@ view PlanetView(PlanetTransfer p) {
     }
     group H2 label:"" width:12 orientation:horizontal {
         group Left label:"" width:6 stretch:true {
-            widget String name <= p.name label: "Name";
-            widget Boolean habitable <= p.habitable label: "Habitable"; // TODO checkbox
-            widget Boolean inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
-            widget Boolean peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
+            widget StringWidget name <= p.name label: "Name";
+            widget BooleanWidget habitable <= p.habitable label: "Habitable"; // TODO checkbox
+            widget BooleanWidget inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
+            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
         }
         group Right label:"" width:6 {
             // TODO creatures table
@@ -366,13 +372,13 @@ row PlanetRow(PlanetTransfer s) {
 // Galaxy UI
 
 form GalaxyForm(GalaxyTransfer g) {
-    widget String name <= g.name icon: "atom-variant";
-    widget Boolean real <= g.real icon: "check_box";
-    widget String constellation <= g.constellation icon: "star";
-    widget Boolean nakedEye <= g.nakedEye icon: "check_box";
-    widget Double magnitude <= g.magnitude icon: "star-outline";
-    widget String originOfName <= g.originOfName icon: "weather-night";
-    widget Timestamp discovered <= g.discovered icon: "schedule";
+    widget StringWidget name <= g.name icon: "atom-variant";
+    widget BooleanWidget real <= g.real icon: "check_box";
+    widget StringWidget constellation <= g.constellation icon: "star";
+    widget BooleanWidget nakedEye <= g.nakedEye icon: "check_box";
+    widget NumericWidget magnitude <= g.magnitude icon: "star-outline";
+    widget StringWidget originOfName <= g.originOfName icon: "weather-night";
+    widget TimestampWidget discovered <= g.discovered icon: "schedule";
     link AstronomerView astronomer <= g.astronomer icon: "related" form:AstronomerForm selector:AstronomerRow;
 }
 
@@ -388,20 +394,20 @@ view GalaxyView(GalaxyTransfer g) {
 	    group About icon:"flare" width:6 frame:true stretch:true {
 
 			group G label:"" orientation:horizontal {
-				widget String name <= g.name label:"Name" icon:"atom-variant"; //TODO Missing representation selector for String attribute (Text/Input) / MultiLine / Mask / Typehead field / Count Characters
-	        	widget Boolean real <= g.real label:"Real" icon:"check_box"; // TODO Missing representation selector checkbox instead of combo / Value label placement
+				widget StringWidget name <= g.name label:"Name" icon:"atom-variant"; //TODO Missing representation selector for String attribute (Text/Input) / MultiLine / Mask / Typehead field / Count Characters
+	        	widget BooleanWidget real <= g.real label:"Real" icon:"check_box"; // TODO Missing representation selector checkbox instead of combo / Value label placement
 			}
 
-	        widget String constellation <= g.constellation icon:"star";
-	        widget Double magnitude <= g.magnitude icon:"star-outline"; // TODO Missing formatted input parameter 
-	        widget Boolean nakedEye <= g.nakedEye icon:"check_box"; // TODO Missing representation selector checkbox instead of combo
-	        widget String originOfName <= g.originOfName icon:"weather-night";
+	        widget StringWidget constellation <= g.constellation icon:"star";
+	        widget NumericWidget magnitude <= g.magnitude icon:"star-outline"; // TODO Missing formatted input parameter
+	        widget BooleanWidget nakedEye <= g.nakedEye icon:"check_box"; // TODO Missing representation selector checkbox instead of combo
+	        widget StringWidget originOfName <= g.originOfName icon:"weather-night";
 	    }
 
         group Discoverer icon:"telescope" width: 12 frame:true orientation:horizontal stretch:false {
-            widget Timestamp discovered <= g.discovered icon: "schedule" width:6;
-            //TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            //TODO https://blackbelt.atlassian.net/browse/JNG-6185 not use the width parameter
+            widget TimestampWidget discovered <= g.discovered icon: "schedule" width:6;
+            // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
+            // TODO https://blackbelt.atlassian.net/browse/JNG-6185 not use the width parameter
             link AstronomerView astronomer <= g.astronomer icon: "related" width:6 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             // TODO No representation selector Button/Table(Inline) for single relation
             // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
@@ -412,9 +418,9 @@ view GalaxyView(GalaxyTransfer g) {
             table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm selector:MatterRow width: 3; // TODO It should be link instead of inline table because the transfer relation is an association
         	// TODO no representation selector Table/Button/Tag/Card for collection relations
 
-			widget MassType darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:2;
-			widget MassType intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:2;
-			widget MassType interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:2;
+			widget NumericWidget darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:2;
+			widget NumericWidget intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:2;
+			widget NumericWidget interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:2;
 
             actions Matters width:3 {
 				action void createDarkMatter(MatterCreatorForm input) <= g.createDarkMatter label:"Hallo Dark Matter" icon:"chevron_right";
@@ -450,6 +456,5 @@ menu GodApp(God god) {
     table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
     table MatterRow[] matters <= god.matters label:"Matters" icon:"flare" form:MatterForm view:MatterView;
 
-    // TODO https://blackbelt.atlassian.net/browse/JNG-6184
-    //table PlanetRow[] planets <= god.planets label:"Planets" icon:"flare" form:PlanetForm;
+    table PlanetRow[] planets <= god.planets label:"Planets" icon:"flare" form:PlanetForm;
 }
