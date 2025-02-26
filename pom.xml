@@ -31,9 +31,8 @@
         <judo-ui-react-template-version>1.0.0.20250225_162212_cad8ae96_develop</judo-ui-react-template-version>
 
         <judo-meta-jsl-version>1.0.3.20250225_190551_a4c28659_feature_JNG_6084_UI_features</judo-meta-jsl-version>
-        <judo-tatami-jsl-version>1.1.4.20250225_191545_8e99e3b5_bugfix_JNG_6185_add_missing_width_transformations</judo-tatami-jsl-version>
-        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20250226_072227_6537e092_develop</judo-jsl-fullstack-karaf-project-template-version>
-        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20250226_111851_1ae721fb_develop</judo-jsl-fullstack-karaf-project-template-version>
+        <judo-tatami-jsl-version>1.1.4.20250226_161133_da2e989a_bugfix_JNG_6194_fix_frontend_only_build</judo-tatami-jsl-version>
+        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20250226_161743_99a33d24_bugfix_JNG_6194_fix_frontend_only_build</judo-jsl-fullstack-karaf-project-template-version>
 
         <judo-ui-typescript-rest-template-version>1.0.0.20250222_041033_0994ce1c_develop</judo-ui-typescript-rest-template-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20250225_041403_fdc82baf_develop</judo-psm-generator-sdk-core-version>
