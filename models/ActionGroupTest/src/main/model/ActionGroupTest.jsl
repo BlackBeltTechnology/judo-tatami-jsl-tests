@@ -385,44 +385,44 @@ form GalaxyForm(GalaxyTransfer g) {
 view GalaxyView(GalaxyTransfer g) {
 	// TODO Title from/page name : g.name
 
-    group Galaxy stretch:true width:12 orientation:horizontal  {
+    group Galaxy width:12 orientation:horizontal  {
 
-	    group Stars icon:"star-shooting" width:6 frame:true {
-	        table StarRow[] stars <= g.stars view: StarView form:StarForm width: 6;
+	    group Stars icon:"star-shooting" label:"Stars" width:6 frame:true orientation:horizontal {
+	        table StarRow[] stars <= g.stars view: StarView form:StarForm;
 	    }
 
-	    group About icon:"flare" width:6 frame:true stretch:true {
+	    group About icon:"flare" label:"About" width:6 frame:true orientation:horizontal {
 
-			group G label:"" orientation:horizontal {
-				widget StringWidget name <= g.name label:"Name" icon:"atom-variant"; //TODO Missing representation selector for String attribute (Text/Input) / MultiLine / Mask / Typehead field / Count Characters
-	        	widget BooleanWidget real <= g.real label:"Real" icon:"check_box"; // TODO Missing representation selector checkbox instead of combo / Value label placement
+			group G orientation:horizontal {
+				widget StringWidget name <= g.name label:"Name" icon:"atom-variant" width:8; //TODO Missing representation selector for String attribute (Text/Input) / MultiLine / Mask / Typehead field / Count Characters
+	        	widget BooleanWidget real <= g.real label:"Real" icon:"check_box" width:4; // TODO Missing representation selector checkbox instead of combo / Value label placement
 			}
 
-	        widget StringWidget constellation <= g.constellation icon:"star";
-	        widget NumericWidget magnitude <= g.magnitude icon:"star-outline"; // TODO Missing formatted input parameter
+	        widget StringWidget constellation <= g.constellation icon:"star-settings-outline";
+	        widget NumericWidget magnitude <= g.magnitude icon:"decagram-outline"; // TODO Missing formatted input parameter
 	        widget BooleanWidget nakedEye <= g.nakedEye icon:"check_box"; // TODO Missing representation selector checkbox instead of combo
 	        widget StringWidget originOfName <= g.originOfName icon:"weather-night";
 	    }
 
-        group Discoverer icon:"telescope" width: 12 frame:true orientation:horizontal stretch:false {
-            widget TimestampWidget discovered <= g.discovered icon: "schedule" width:6;
+        group Discoverer icon:"telescope" label:"Discoverer" width: 12 frame:true orientation:horizontal {
+            widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
             // TODO https://blackbelt.atlassian.net/browse/JNG-6185 not use the width parameter
-            link AstronomerView astronomer <= g.astronomer icon: "related" width:6 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
+            link AstronomerView astronomer <= g.astronomer icon: "related" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             // TODO No representation selector Button/Table(Inline) for single relation
             // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
         }
 
-        group Matter width: 12 frame:true orientation:horizontal {
+        group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
         	// TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            table MatterRow[] matter <= g.matter label: "Matter" icon: "chart-bubble" view: MatterView form: MatterForm selector:MatterRow width: 3; // TODO It should be link instead of inline table because the transfer relation is an association
+            table MatterRow[] matter <= g.matter view: MatterView form: MatterForm selector:MatterRow width:12; // TODO It should be link instead of inline table because the transfer relation is an association
         	// TODO no representation selector Table/Button/Tag/Card for collection relations
 
-			widget NumericWidget darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:2;
-			widget NumericWidget intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:2;
-			widget NumericWidget interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:2;
+			widget NumericWidget darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:3;
+			widget NumericWidget intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:3;
+			widget NumericWidget interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:3;
 
-            actions Matters width:3 {
+            actions Matters label:"Create Matter" icon:"flare" width:3 {
 				action void createDarkMatter(MatterCreatorForm input) <= g.createDarkMatter label:"Hallo Dark Matter" icon:"chevron_right";
 				action void createIntergalacticDust(MatterCreatorForm input) <= g.createIntergalacticDust label:"Create Intergalactic Dust" icon:"chevron_right";
 				action void createInterstellarMedium(MatterCreatorForm input) <= g.createInterstellarMedium label:"Create Interstellar Medium" icon:"chevron_right";
