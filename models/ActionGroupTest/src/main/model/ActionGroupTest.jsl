@@ -143,6 +143,7 @@ transfer PlanetTransfer(Planet planet) {
     field Boolean habitable <= planet.habitable;
     field Boolean inhabited <= planet.habitable and planet.creatures.size() > 0;
     
+    // TODO JNG-6203
     relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() eager delete update;
 
     // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
@@ -163,7 +164,8 @@ transfer CreatureTransfer(Creature creature) {
 	// TODO  create, update, delete needed
 	
 	
-	// Should be 
+	// Should be
+	// JNG-6202
 	//relation PlanetTransfer planet <= creature.planet choices:Planet.all();
     relation PlanetTransfer planet <= creature.planet choices:Planet.all() create update delete;
 
@@ -329,7 +331,7 @@ view CreatureView(CreatureTransfer c) {
 	widget NumericWidget punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
 	//TODO button representation n: java.lang.RuntimeException: Could not generate file: src/pages/ActionGroupTest/PlanetView/H2/Right/Creature/ViewPage/index.tsx: /actor/src/pages/actions/RefreshAction.fragment.hbs:15:17: java.lang.NullPointerException: Cannot invoke "org.eclipse.emf.ecore.EObject.eContainer()" because "parent" is null
-	// TODO ERROR1 Should be
+	// TODO JNG-6202 Should be
 	//button PlanetView planet <= c.planet icon: "circle-double" label:"Planet";
 	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm view:PlanetView selector:PlanetRow; // TODO represent as button/link to the view instead of inline relation (no form or selector is relevant here)
 	
@@ -366,7 +368,7 @@ view PlanetView(PlanetTransfer p) {
         }
         group Right label:"" width:6 {
 
-           // TODO ERROR2 selector cannot be added without create 
+           // TODO JNG-6203 selector cannot be added without create 
            // Add selector:CreatureRow
            table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView; //selector:CreatureRow;
         }
@@ -429,7 +431,6 @@ view GalaxyView(GalaxyTransfer g) {
         group Discoverer icon:"telescope" label:"Discoverer" width: 12 frame:true orientation:horizontal {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            // TODO https://blackbelt.atlassian.net/browse/JNG-6185 not use the width parameter
             link AstronomerView astronomer <= g.astronomer icon: "related" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             // TODO No representation selector Button/Table(Inline) for single relation
             // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
@@ -438,7 +439,7 @@ view GalaxyView(GalaxyTransfer g) {
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
         	// TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
             table MatterRow[] matter <= g.matter view: MatterView form: MatterForm selector:MatterRow width:12;
-            // TODO ERROR2 Ticket number
+            // TODO JNG-6202 Ticket number
             // TODO Should be
 			// TODO button GalaxyMatterTableView matter <= g.mySelf width:3;
         	// TODO no representation selector Table/Button/Tag/Card for collection relations
@@ -472,6 +473,7 @@ actor God {
     access GalaxyTransfer[] galaxies <= Galaxy.all() create delete update; // {C,U,D}
     access MatterTransfer[] matters <= Matter.all() create delete update; // {C,U,D}
     access PlanetTransfer planet <= Planet.all().filter(p | p.name == "Earth").any() create update delete; // {C,U,D}
+    // TODO JNG-6204
     access CreatureTransfer[] creatures <= Creature.all() delete update; // {U,D}
 }
 
@@ -481,7 +483,7 @@ menu GodApp(God god) {
     table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
     table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
-    // TODO ERROR3 menupoint cannot be created without create flag
+    // TODO JNG-6204 menupoint cannot be created without create flag
     //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menupoints
