@@ -28,6 +28,11 @@ enum MatterType {
     intergalacticDust=3;
 }
 
+enum GenesysType {
+	StackOverflowInBingBang=1;
+	DivisionByZeroByThorHammer=2;
+}
+
 ////
 // Entity Layer
 ////
@@ -65,10 +70,7 @@ entity Creature {
     field Integer rewarded default: 0;
     field Integer signs default: 0;
     
-
     relation Planet planet opposite: creatures;
-
-    // actions
 }
 
 entity Matter {
@@ -104,8 +106,6 @@ entity Galaxy {
 
     relation Matter[] matter;
     relation Astronomer discoverer;
-
-    // actions
 }
 
 
@@ -148,9 +148,38 @@ transfer PlanetTransfer(Planet planet) {
 
     // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
 
+	action void createLife() enabled:true;
+	action void destroyLife() enabled:planet.inhabited;
+	
+	action void punishCreature(CreatureTransfer creature choices:Creature.all()) enabled:planet.inhabited;
+	action void rewardCreature(CreatureTransfer creature choices:Creature.all()) enabled:planet.inhabited;
+	
+	action void startWar() enabled:planet.peaceful;
+	action void endWar();
+	
+	action void sendASign(SignTransfer sign choices:Sign.all().filter(s | s.supernatural)) enabled:planet.inhabited;
+	action CreatureTransfer chooseTheMessiah() enabled:planet.inhabited;
+	
+	
+	action void createCreature(CreateCreatureTemplate template);
+	
+	
+	// TODO actions with fault
+	action void bang() throws DivisionByZeroByThorHammer enabled:planet.inhabited;
+	action Entropy createChaosForInstance() enabled:planet.inhabited;
+	action Entropy createStaticChaos(MagicWand magic) static enabled:planet.inhabited;
+
     event create createOn;
     event update updateOn;
     event delete deleteOn;
+}
+
+
+transfer CreateCreatureTemplate {
+	field String name default: "Creature";
+    field Integer id default: Creature.all().size() + 1 required;
+    
+    relation SignTransfer[] signs;
 }
 
 transfer CreatureTransfer(Creature creature) {
@@ -169,7 +198,9 @@ transfer CreatureTransfer(Creature creature) {
 	//relation PlanetTransfer planet <= creature.planet choices:Planet.all();
     relation PlanetTransfer planet <= creature.planet choices:Planet.all() create update delete;
 
-    // TODO actions (hateGod, loveGod, talkToGod)
+    action MessageTransfer loveGod();
+    action MessageTransfer hateGod();
+    action void talkToGod(MessageTransfer message choices:Message.all());
 
     event create createOn;
     event update updateOn;
@@ -234,15 +265,45 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     event delete deleteOn;
 }
 
+// unmapped transfers
 
 transfer MatterCreator {
 	field MassType mass;
 	field LowerCaseString shortNote;
 }
 
+error StackOverflowInBigBang {
+	field String gameOfLifeMessage;
+	field Boolean godExists;
+	field Date theDateOfGenesis;
+}
+
+error DivisionByZeroByThorHammer {
+	field String kickBack;
+}
+
+
+transfer MagicWand {
+	field GenesysType perform;
+}
+
+
+transfer Entropy {
+	field String ohh;
+}
+
 ////
 // UI
 ////
+
+view EntropyView(Entropy e) {
+	widget StringWidget ohh <= e.ohh label:"Ohh" icon:"format_size";
+}
+
+form MagicWandForm(MagicWand m) {
+	widget ComboWidget perform <= m.perform label:"perform" icon:"format-list-numbered";
+}
+
 
 form MatterCreatorForm(MatterCreator m) {
 	widget NumericWidget mass <= m.mass label: "Mass" icon: "blur";
@@ -267,6 +328,20 @@ row MatterRow(MatterTransfer m) {
     column MatterType type <= m.type label: "Type" icon: "chart-bubble";
     column MassType mass <= m.mass label: "Mass" icon: "blur";
     column LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
+}
+
+// Message UI
+
+form MessageForm(MessageTransfer m) {
+    widget StringWidget message <= m.message label: "Message" icon: "format_size";
+}
+
+view MessageView(MessageTransfer m) {
+    widget StringWidget message <= m.message label: "Message" icon: "format_size";
+}
+
+row MessageRow(MessageTransfer m) {
+    column String message <= m.message label: "Message" icon: "format_size";
 }
 
 view GalaxyMatterTableView(GalaxyTransfer g) {
@@ -330,18 +405,52 @@ view CreatureView(CreatureTransfer c) {
 	widget NumericWidget rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
 	widget NumericWidget punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
-	//TODO button representation n: java.lang.RuntimeException: Could not generate file: src/pages/ActionGroupTest/PlanetView/H2/Right/Creature/ViewPage/index.tsx: /actor/src/pages/actions/RefreshAction.fragment.hbs:15:17: java.lang.NullPointerException: Cannot invoke "org.eclipse.emf.ecore.EObject.eContainer()" because "parent" is null
 	// TODO JNG-6202 Should be
 	//button PlanetView planet <= c.planet icon: "circle-double" label:"Planet";
 	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm view:PlanetView selector:PlanetRow; // TODO represent as button/link to the view instead of inline relation (no form or selector is relevant here)
 	
+	// actions
+	// TODO Featured actions 3
+	actions actionGroup label:"" {
+		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
+		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
+		// TODO I can't add a selector to the mapped input
+		action void talkToGod(MessageView message) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
+	}
+	
 }
+
+form CreatureTemplateForm(CreateCreatureTemplate t) {
+    widget StringWidget name <= t.name icon: "unicorn-variant" label: "Name";
+    widget NumericWidget id <= t.id label: "ID";
+    
+    
+}
+
+// Sign UI
+
+row SignRow(SignTransfer s) {
+    column String sign <= s.sign label: "Sign";
+    column Boolean supernatural <= s.supernatural label: "Supernatural";
+}
+
+view SignView(SignTransfer s) {
+    widget StringWidget sign <= s.sign label: "Sign";
+    widget BooleanWidget supernatural <= s.supernatural label: "Supernatural";
+	
+    table CreatureRow[] matter <= s.creatures;
+}
+
 
 row CreatureRow(CreatureTransfer c) {
         column String name <= c.name label: "Name";
         //column Integer id <= c.id label: "ID";
 
         // TODO row actions (hateGod, loveGod, talkToGod)
+		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
+		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
+		// TODO I can't add a selector to the mapped input
+		action void talkToGod(MessageForm message) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
 }
 
 
@@ -352,44 +461,68 @@ form PlanetForm(PlanetTransfer p) {
 }
 
 view PlanetView(PlanetTransfer p) {
+	group Main label:"" width:12 {
+		// TODO mandatory dialog, conditional dialog, action container, enable conditions
+		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
+		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
+		
 
-    group H1 label:"" width:12 orientation:horizontal {
-        // actions
-        group actionGroup {
-            // actions
-        }
-    }
-    group H2 label:"" width:12 orientation:horizontal {
-        group Left label:"" width:6 stretch:true {
-            widget StringWidget name <= p.name label: "Name";
-            widget BooleanWidget habitable <= p.habitable label: "Habitable"; // TODO checkbox
-            widget BooleanWidget inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
-            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
-        }
-        group Right label:"" width:6 {
-
-           // TODO JNG-6203 selector cannot be added without create 
-           // Add selector:CreatureRow
-           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView; //selector:CreatureRow;
-        }
-    }
-
+	    group H1 label:"" width:12 orientation:horizontal {
+    		// TODO enable habitable
+			// TODO Featured actions 2
+			actions actionGroup label:"Play God" icon:"weather-sunset" {
+			    action void starWar() <= p.startWar label:"Start War" icon:"pistol"; 
+				action void endWar() <= p.endWar label:"End War" icon:"peace";
+				action void sendASign() <= p.sendASign label:"Send a Sign" icon:"peace";
+				action void bang() <= p.bang label:"Bang" icon:"pistol";
+				action EntropyView createChaosForInstance() <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash";
+				action EntropyView createStaticChaos(MagicWandForm magicwand) <= p.createStaticChaos label:"CreateStaticChaos" icon:"theme-light-dark";
+			// action with fault
+			}
+	    }
+	    group H2 label:"" width:12 orientation:horizontal {
+	        group Left label:"" width:6 stretch:true {
+	            widget StringWidget name <= p.name label: "Name";
+	            widget BooleanWidget habitable <= p.habitable label: "Habitable"; // TODO checkbox
+	            widget BooleanWidget inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
+	            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
+	        }
+	        group Right label:"" width:6 {
+	
+	           // TODO JNG-6203 selector cannot be added without create 
+	           // Add selector:CreatureRow
+	           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView 
+	             // TODO ERROR5 table action are not displayed on the table
+		           actions:{
+		           		// enable habitable 
+		           		action void createCrature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+		           		action void punishCreature(CreatureView creatureView) <= p.punishCreature label:"CreateCreature";
+		           		action void rewardCreature(CreatureView creatureView) <= p.rewardCreature label:"CreateCreature";
+		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
+           		   }
+	           ; //selector:CreatureRow;
+	        }
+	    }
+	}
 }
 
-row PlanetRow(PlanetTransfer s) {
-    column String name <= s.name label: "Name";
-    column Boolean habitable <= s.habitable label: "Habitable";
-    column Boolean inhabited <= s.inhabited label: "Inhabited";
-    column Boolean peaceful <= s.peaceful label: "Peaceful";
+row PlanetRow(PlanetTransfer p) {
+    column String name <= p.name label: "Name";
+    column Boolean habitable <= p.habitable label: "Habitable";
+    column Boolean inhabited <= p.inhabited label: "Inhabited";
+    column Boolean peaceful <= p.peaceful label: "Peaceful";
 }
 
-row StarPlanetRow(PlanetTransfer s) {
-    column String name <= s.name label: "Name";
-    column Boolean habitable <= s.habitable label: "Habitable";
-    column Boolean inhabited <= s.inhabited label: "Inhabited";
-    column Boolean peaceful <= s.peaceful label: "Peaceful";
+row StarPlanetRow(PlanetTransfer p) {
+    column String name <= p.name label: "Name";
+    column Boolean habitable <= p.habitable label: "Habitable";
+    column Boolean inhabited <= p.inhabited label: "Inhabited";
+    column Boolean peaceful <= p.peaceful label: "Peaceful";
     
+    // TODO ERROR4 Actions not showed on the action columns
     // actions endWar, startWar
+    action void starWar() <= p.startWar label:"Start War" icon:"pistol"; 
+	action void endWar() <= p.endWar label:"End War" icon:"peace";
     
 }
 
