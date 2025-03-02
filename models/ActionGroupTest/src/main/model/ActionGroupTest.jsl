@@ -58,8 +58,6 @@ entity Planet {
     field Boolean inhabited <= self.creatures.size() != 0;
 
     relation Creature[] creatures opposite: planet;
-
-    //actions
 }
 
 entity Creature {
@@ -195,8 +193,7 @@ transfer CreatureTransfer(Creature creature) {
 	
 	// Should be
 	// JNG-6202
-	//relation PlanetTransfer planet <= creature.planet choices:Planet.all();
-    relation PlanetTransfer planet <= creature.planet choices:Planet.all() create update delete;
+	relation PlanetTransfer planet <= creature.planet choices:Planet.all();
 
     action MessageTransfer loveGod();
     action MessageTransfer hateGod();
@@ -405,9 +402,7 @@ view CreatureView(CreatureTransfer c) {
 	widget NumericWidget rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
 	widget NumericWidget punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
-	// TODO JNG-6202 Should be
-	//button PlanetView planet <= c.planet icon: "circle-double" label:"Planet";
-	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm view:PlanetView selector:PlanetRow; // TODO represent as button/link to the view instead of inline relation (no form or selector is relevant here)
+	button PlanetView planet <= c.planet icon: "circle-double" label:"Planet";
 	
 	// actions
 	// TODO Featured actions 3
@@ -461,23 +456,25 @@ form PlanetForm(PlanetTransfer p) {
 }
 
 view PlanetView(PlanetTransfer p) {
-	group Main label:"" width:12 {
+	
 		// TODO mandatory dialog, conditional dialog, action container, enable conditions
 		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
 		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
 		
-
+		
+		// self is not available in groups enabled:p.inhabited
 	    group H1 label:"" width:12 orientation:horizontal {
+    		// TODO missing enable modifier.
     		// TODO enable habitable
 			// TODO Featured actions 2
-			actions actionGroup label:"Play God" icon:"weather-sunset" {
-			    action void starWar() <= p.startWar label:"Start War" icon:"pistol"; 
-				action void endWar() <= p.endWar label:"End War" icon:"peace";
-				action void sendASign() <= p.sendASign label:"Send a Sign" icon:"peace";
-				action void bang() <= p.bang label:"Bang" icon:"pistol";
-				action EntropyView createChaosForInstance() <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash";
-				action EntropyView createStaticChaos(MagicWandForm magicwand) <= p.createStaticChaos label:"CreateStaticChaos" icon:"theme-light-dark";
-			// action with fault
+			actions actionGroup label:"Play God" icon:"weather-sunset" width:6 {
+				// missing enabled modifier for actions
+			    action void starWar() <= p.startWar label:"Start War" icon:"pistol" width:4; 
+				action void endWar() <= p.endWar label:"End War" icon:"peace" width:4;
+				action void sendASign() <= p.sendASign label:"Send a Sign" icon:"broadcast" width:4;
+				action void bang() <= p.bang label:"Bang" icon:"pistol" width:4;
+				action EntropyView createChaosForInstance() <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash" width:4;
+				action EntropyView createStaticChaos(MagicWandForm magicwand) <= p.createStaticChaos label:"CreateStaticChaos" icon:"theme-light-dark" width:4;
 			}
 	    }
 	    group H2 label:"" width:12 orientation:horizontal {
@@ -488,9 +485,8 @@ view PlanetView(PlanetTransfer p) {
 	            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
 	        }
 	        group Right label:"" width:6 {
-	
-	           // TODO JNG-6203 selector cannot be added without create 
-	           // Add selector:CreatureRow
+
+
 	           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView 
 	             // TODO ERROR5 table action are not displayed on the table
 		           actions:{
@@ -499,11 +495,9 @@ view PlanetView(PlanetTransfer p) {
 		           		action void punishCreature(CreatureView creatureView) <= p.punishCreature label:"CreateCreature";
 		           		action void rewardCreature(CreatureView creatureView) <= p.rewardCreature label:"CreateCreature";
 		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
-           		   }
-	           ; //selector:CreatureRow;
+           		   } selector:CreatureRow;
 	        }
 	    }
-	}
 }
 
 row PlanetRow(PlanetTransfer p) {
@@ -565,17 +559,11 @@ view GalaxyView(GalaxyTransfer g) {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
             link AstronomerView astronomer <= g.astronomer icon: "related" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
-            // TODO No representation selector Button/Table(Inline) for single relation
-            // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
         }
 
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
         	// TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            table MatterRow[] matter <= g.matter view: MatterView form: MatterForm selector:MatterRow width:12;
-            // TODO JNG-6202 Ticket number
-            // TODO Should be
-			// TODO button GalaxyMatterTableView matter <= g.mySelf width:3;
-        	// TODO no representation selector Table/Button/Tag/Card for collection relations
+			button GalaxyMatterTableView matter <= g.mySelf width:3;
 
 			widget NumericWidget darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:3;
 			widget NumericWidget intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:3;
@@ -616,7 +604,8 @@ menu GodApp(God god) {
     table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
     table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
-    // TODO JNG-6204 menupoint cannot be created without create flag
+    
+    // Transformation error
     //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menupoints
