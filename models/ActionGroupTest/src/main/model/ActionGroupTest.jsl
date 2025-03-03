@@ -555,6 +555,7 @@ view GalaxyView(GalaxyTransfer g) {
 
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
         	// TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
+        	// TODO button represented elements are disabled
 			button GalaxyMatterTableView matter <= g.mySelf width:3;
 
 			widget NumericWidget darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:3;
