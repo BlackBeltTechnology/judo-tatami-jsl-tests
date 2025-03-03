@@ -546,11 +546,11 @@ view GalaxyView(GalaxyTransfer g) {
         group Discoverer icon:"telescope" label:"Discoverer" width: 12 frame:true orientation:horizontal {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            //link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
+            link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             
             
             // TODO https://blackbelt.atlassian.net/browse/JNG-6219 if the astronomer has all crud flag and the representation is button then the parent eContainer is null (not in ActionGroupTest just checked)
-            button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4;
+            //button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4;
         }
 
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
