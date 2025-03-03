@@ -598,7 +598,7 @@ menu GodApp(God god) {
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
     
     // https://blackbelt.atlassian.net/browse/JNG-6215 Transformation error
-    table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+    //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menu points
 }
