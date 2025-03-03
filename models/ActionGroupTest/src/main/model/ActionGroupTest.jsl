@@ -149,7 +149,7 @@ transfer PlanetTransfer(Planet planet) {
 	action void punishCreature(CreatureTransfer creature choices:Creature.all());
 	action void rewardCreature(CreatureTransfer creature choices:Creature.all());
 	
-	action void startWar() enabled:planet.peaceful;
+	action void startWar();
 	action void endWar();
 	
 	action void sendASign(SignTransfer sign choices:Sign.all().filter(s | s.supernatural));
@@ -371,7 +371,9 @@ view StarView(StarTransfer s) dialog:true {
 		widget StringWidget name <= s.name label: "Name";
 
     table PlanetRow[] planets <= s.planets icon: "earth" label:"planets" view:PlanetView form:PlanetForm width:6
-    // TODO no modifier for bulk actions from owner
+    
+    
+    // TODO https://blackbelt.atlassian.net/browse/JNG-6205 no modifier for bulk actions from owner
 //    actions: {
 //    	action void starWar() <= s.planets.startWar label:"Start War" icon:"pistol" bulk; 
 //		action void endWar() <= s.planets.endWar label:"End War" icon:"peace" bulk;	
@@ -402,12 +404,11 @@ view CreatureView(CreatureTransfer c) {
 	button PlanetView planet <= c.planet icon: "circle-double" label:"Planet";
 	
 	// actions
-	// TODO Featured actions 3
+	// TODO https://blackbelt.atlassian.net/browse/JNG-6206 Featured actions 3
 	actions actionGroup label:"" {
 		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
 		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
-		// TODO I can't add a selector to the mapped input
-		action void talkToGod(MessageView message) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
+		action void talkToGod(MessageView message selector:MessageRow) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
 	}
 	
 }
@@ -434,15 +435,15 @@ view SignView(SignTransfer s) {
 }
 
 
+
+// TODO check when the actions work the row actions are displayed
 row CreatureRow(CreatureTransfer c) {
         column String name <= c.name label: "Name";
         //column Integer id <= c.id label: "ID";
 
-        // TODO row actions (hateGod, loveGod, talkToGod)
 		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
 		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
-		// TODO I can't add a selector to the mapped input
-		action void talkToGod(MessageForm message) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
+		action void talkToGod(MessageView message selector:MessageRow) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
 }
 
 
@@ -454,18 +455,21 @@ form PlanetForm(PlanetTransfer p) {
 
 view PlanetView(PlanetTransfer p) {
 	
-		// TODO mandatory dialog, conditional dialog, action container, enable conditions
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6216 mandatory dialog, conditional dialog
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6217 action container
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6218 enabled condition
 		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
 		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
 		
 		
-		// self is not available in groups enabled:p.inhabited
+		// https://blackbelt.atlassian.net/browse/JNG-6220 Actions are enabled
+		// https://blackbelt.atlassian.net/browse/JNG-6218 self is not available in groups enabled:p.inhabited
 	    group H1 label:"" width:12 orientation:horizontal {
     		// TODO missing enable modifier.
     		// TODO enable habitable
-			// TODO Featured actions 2
+			// TODO https://blackbelt.atlassian.net/browse/JNG-6206 Featured actions 2
 			actions actionGroup label:"Play God" icon:"weather-sunset" width:6 {
-				// missing enabled modifier for actions
+				// https://blackbelt.atlassian.net/browse/JNG-6218 missing  enabled modifier for actions
 			    action void starWar() <= p.startWar label:"Start War" icon:"pistol" width:4; 
 				action void endWar() <= p.endWar label:"End War" icon:"peace" width:4;
 				action void sendASign() <= p.sendASign label:"Send a Sign" icon:"broadcast" width:4;
@@ -485,7 +489,7 @@ view PlanetView(PlanetTransfer p) {
 
 
 	           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView 
-	             // TODO ERROR5 table action are not displayed on the table
+	             // TODO https://blackbelt.atlassian.net/browse/JNG-6207 table action are not displayed on the table
 		           actions:{
 		           		// enable habitable 
 		           		action void createCrature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
@@ -542,11 +546,11 @@ view GalaxyView(GalaxyTransfer g) {
         group Discoverer icon:"telescope" label:"Discoverer" width: 12 frame:true orientation:horizontal {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
+            //link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             
             
-            // TODO if the astronomer has all crud flag the parent eContainer is null (not in ActionGroupTest just checked)
-            //button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow;
+            // TODO https://blackbelt.atlassian.net/browse/JNG-6219 if the astronomer has all crud flag and the representation is button then the parent eContainer is null (not in ActionGroupTest just checked)
+            button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4;
         }
 
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
@@ -592,8 +596,8 @@ menu GodApp(God god) {
     table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
     
-    // ERROR5 Transformation error
-    // table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+    // https://blackbelt.atlassian.net/browse/JNG-6215 Transformation error
+    //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menupoints
 }
