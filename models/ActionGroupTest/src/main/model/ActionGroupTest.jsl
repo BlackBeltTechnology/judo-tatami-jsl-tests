@@ -472,7 +472,7 @@ view PlanetView(PlanetTransfer p) {
 				// https://blackbelt.atlassian.net/browse/JNG-6218 missing  enabled modifier for actions
 			    action void starWar() <= p.startWar label:"Start War" icon:"pistol" width:4; 
 				action void endWar() <= p.endWar label:"End War" icon:"peace" width:4;
-				action void sendASign() <= p.sendASign label:"Send a Sign" icon:"broadcast" width:4;
+				action void sendASign(SignView input selector:SignRow) <= p.sendASign label:"Send a Sign" icon:"broadcast" width:4; // TODO https://blackbelt.atlassian.net/browse/JNG-6225 Check for JSL validator once issue is fixed
 				action void bang() <= p.bang label:"Bang" icon:"pistol" width:4;
 				action EntropyView createChaosForInstance() <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash" width:4;
 				action EntropyView createStaticChaos(MagicWandForm magicwand) <= p.createStaticChaos label:"CreateStaticChaos" icon:"theme-light-dark" width:4;
@@ -598,7 +598,7 @@ menu GodApp(God god) {
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
     
     // https://blackbelt.atlassian.net/browse/JNG-6215 Transformation error
-    //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+    table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menu points
 }
