@@ -141,31 +141,25 @@ transfer PlanetTransfer(Planet planet) {
     field Boolean habitable <= planet.habitable;
     field Boolean inhabited <= planet.habitable and planet.creatures.size() > 0;
     
-    // TODO JNG-6203
     relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() eager delete update;
 
-    // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
-
-	action void createLife() enabled:true;
-	action void destroyLife() enabled:planet.inhabited;
+	action void createLife();
+	action void destroyLife();
 	
-	action void punishCreature(CreatureTransfer creature choices:Creature.all()) enabled:planet.inhabited;
-	action void rewardCreature(CreatureTransfer creature choices:Creature.all()) enabled:planet.inhabited;
+	action void punishCreature(CreatureTransfer creature choices:Creature.all());
+	action void rewardCreature(CreatureTransfer creature choices:Creature.all());
 	
 	action void startWar() enabled:planet.peaceful;
 	action void endWar();
 	
-	action void sendASign(SignTransfer sign choices:Sign.all().filter(s | s.supernatural)) enabled:planet.inhabited;
-	action CreatureTransfer chooseTheMessiah() enabled:planet.inhabited;
+	action void sendASign(SignTransfer sign choices:Sign.all().filter(s | s.supernatural));
+	action CreatureTransfer chooseTheMessiah();
 	
+	action void createCreature(CreatureTemplate template);
 	
-	action void createCreature(CreateCreatureTemplate template);
-	
-	
-	// TODO actions with fault
-	action void bang() throws DivisionByZeroByThorHammer enabled:planet.inhabited;
-	action Entropy createChaosForInstance() enabled:planet.inhabited;
-	action Entropy createStaticChaos(MagicWand magic) static enabled:planet.inhabited;
+	action void bang() throws DivisionByZeroByThorHammer;
+	action Entropy createChaosForInstance();
+	action Entropy createStaticChaos(MagicWand magic) static;
 
     event create createOn;
     event update updateOn;
@@ -173,7 +167,7 @@ transfer PlanetTransfer(Planet planet) {
 }
 
 
-transfer CreateCreatureTemplate {
+transfer CreatureTemplate {
 	field String name default: "Creature";
     field Integer id default: Creature.all().size() + 1 required;
     
@@ -190,9 +184,6 @@ transfer CreatureTransfer(Creature creature) {
 
 	// TODO  create, update, delete needed
 	
-	
-	// Should be
-	// JNG-6202
 	relation PlanetTransfer planet <= creature.planet choices:Planet.all();
 
     action MessageTransfer loveGod();
@@ -379,7 +370,13 @@ view StarView(StarTransfer s) dialog:true {
 	group MD label:"" width:12 stretch:true {
 		widget StringWidget name <= s.name label: "Name";
 
-    table StarPlanetRow[] planets <= s.planets icon: "earth" label:"planets" view:PlanetView form:PlanetForm; // row actions
+    table PlanetRow[] planets <= s.planets icon: "earth" label:"planets" view:PlanetView form:PlanetForm width:6
+    // TODO no modifier for bulk actions from owner
+//    actions: {
+//    	action void starWar() <= s.planets.startWar label:"Start War" icon:"pistol" bulk; 
+//		action void endWar() <= s.planets.endWar label:"End War" icon:"peace" bulk;	
+//    }
+    ;
 	}
     // TODO observations
 }
@@ -415,7 +412,7 @@ view CreatureView(CreatureTransfer c) {
 	
 }
 
-form CreatureTemplateForm(CreateCreatureTemplate t) {
+form CreatureTemplateForm(CreatureTemplate t) {
     widget StringWidget name <= t.name icon: "unicorn-variant" label: "Name";
     widget NumericWidget id <= t.id label: "ID";
     
@@ -507,19 +504,6 @@ row PlanetRow(PlanetTransfer p) {
     column Boolean peaceful <= p.peaceful label: "Peaceful";
 }
 
-row StarPlanetRow(PlanetTransfer p) {
-    column String name <= p.name label: "Name";
-    column Boolean habitable <= p.habitable label: "Habitable";
-    column Boolean inhabited <= p.inhabited label: "Inhabited";
-    column Boolean peaceful <= p.peaceful label: "Peaceful";
-    
-    // TODO ERROR4 Actions not showed on the action columns
-    // actions endWar, startWar
-    action void starWar() <= p.startWar label:"Start War" icon:"pistol"; 
-	action void endWar() <= p.endWar label:"End War" icon:"peace";
-    
-}
-
 // Galaxy UI
 
 form GalaxyForm(GalaxyTransfer g) {
@@ -558,7 +542,11 @@ view GalaxyView(GalaxyTransfer g) {
         group Discoverer icon:"telescope" label:"Discoverer" width: 12 frame:true orientation:horizontal {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            link AstronomerView astronomer <= g.astronomer icon: "related" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
+            link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
+            
+            
+            // TODO if the astronomer has all crud flag the parent eContainer is null (not in ActionGroupTest just checked)
+            //button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow;
         }
 
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
@@ -594,7 +582,6 @@ actor God {
     access GalaxyTransfer[] galaxies <= Galaxy.all() create delete update; // {C,U,D}
     access MatterTransfer[] matters <= Matter.all() create delete update; // {C,U,D}
     access PlanetTransfer planet <= Planet.all().filter(p | p.name == "Earth").any() create update delete; // {C,U,D}
-    // TODO JNG-6204
     access CreatureTransfer[] creatures <= Creature.all() delete update; // {U,D}
 }
 
@@ -605,8 +592,8 @@ menu GodApp(God god) {
     table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
     
-    // Transformation error
-    //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+    // ERROR5 Transformation error
+    // table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menupoints
 }

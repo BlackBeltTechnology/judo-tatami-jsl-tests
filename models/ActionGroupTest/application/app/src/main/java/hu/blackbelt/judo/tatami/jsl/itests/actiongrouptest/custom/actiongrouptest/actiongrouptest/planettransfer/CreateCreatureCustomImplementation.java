@@ -40,9 +40,8 @@ public class CreateCreatureCustomImplementation implements hu.blackbelt.judo.tat
     @Reference
     SignTransferDao signTransferDao;
 
-
     @Override
-    public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.createcreaturetemplate.CreateCreatureTemplate template)  {
+    public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetemplate.CreatureTemplate template)  {
         String name = returnValueOfOptional(template.getName());
         CreatureTransfer creatureTransfer = creatureTransferDao.create(CreatureTransferForCreate.builder()
                 .withName(name)
@@ -55,12 +54,13 @@ public class CreateCreatureCustomImplementation implements hu.blackbelt.judo.tat
         }
     }
 
-
     private <T> T returnValueOfOptional(Optional<T> optional) {
         if (optional == null) {
             return null;
         }
         return optional.orElse(null);
     }
+
+
 
 }
