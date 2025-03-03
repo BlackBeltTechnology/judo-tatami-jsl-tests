@@ -492,7 +492,7 @@ view PlanetView(PlanetTransfer p) {
 	             // TODO https://blackbelt.atlassian.net/browse/JNG-6207 table action are not displayed on the table
 		           actions:{
 		           		// enable habitable 
-		           		action void createCrature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+		           		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
 		           		action void punishCreature(CreatureView creatureView) <= p.punishCreature label:"CreateCreature";
 		           		action void rewardCreature(CreatureView creatureView) <= p.rewardCreature label:"CreateCreature";
 		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
@@ -600,5 +600,5 @@ menu GodApp(God god) {
     // https://blackbelt.atlassian.net/browse/JNG-6215 Transformation error
     //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
-    // TODO add not ActionGroupTest related menupoints
+    // TODO add not ActionGroupTest related menu points
 }
