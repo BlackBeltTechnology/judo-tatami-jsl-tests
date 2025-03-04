@@ -14,6 +14,8 @@ package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongroupte
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransfer;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransferDao;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransferForCreate;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransferDao;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.signtransfer.SignTransfer;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.signtransfer.SignTransferDao;
 import org.osgi.service.component.annotations.Reference;
@@ -38,17 +40,23 @@ public class CreateCreatureCustomImplementation implements hu.blackbelt.judo.tat
     CreatureTransferDao creatureTransferDao;
 
     @Reference
+    PlanetTransferDao planetTransferDao;
+
+    @Reference
     SignTransferDao signTransferDao;
 
     @Override
     public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetemplate.CreatureTemplate template)  {
         String name = returnValueOfOptional(template.getName());
-        CreatureTransfer creatureTransfer = creatureTransferDao.create(CreatureTransferForCreate.builder()
+        CreatureTransfer creatureTransfer = planetTransferDao.createCreatures(_this, CreatureTransferForCreate.builder()
                 .withName(name)
                 .withId(template.getId())
                 .build()
         );
 
+        if(template.getSigns() == null) {
+            return;
+        }
         for (SignTransfer sign : template.getSigns()) {
             signTransferDao.addCreatures(sign, creatureTransfer);
         }
