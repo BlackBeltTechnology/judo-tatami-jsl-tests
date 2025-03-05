@@ -11,6 +11,10 @@
 
 package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongrouptest.actiongrouptest.planettransfer;
 
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planet.Planet;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planet.PlanetDao;
+import org.osgi.service.component.annotations.Reference;
+
 /**
  * 
  * 
@@ -25,9 +29,14 @@ package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongroupte
 @org.osgi.service.component.annotations.Component(immediate = true, service = hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.StartWar.class)
 public class StartWarCustomImplementation implements hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.StartWar {
 
+    @Reference
+    PlanetDao planetDao;
+
     @Override
     public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this)  {
-        throw new java.lang.UnsupportedOperationException("Operation not implemented: hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.osgi.actiongrouptest.actiongrouptest.planettransfer.StartWarExchangeFunctionsComponent");
+        Planet planet = planetDao.getById(_this.identifier().getIdentifier()).orElseThrow();
+        planet.setPeaceful(false);
+        planetDao.update(planet);
     }
 
 }

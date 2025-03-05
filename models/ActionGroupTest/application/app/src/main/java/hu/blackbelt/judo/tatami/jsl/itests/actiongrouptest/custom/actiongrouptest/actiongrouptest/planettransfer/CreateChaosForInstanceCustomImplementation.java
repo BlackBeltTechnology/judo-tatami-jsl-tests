@@ -11,6 +11,15 @@
 
 package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongrouptest.actiongrouptest.planettransfer;
 
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.divisionbyzerobythorhammer.DivisionByZeroByThorHammer;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.divisionbyzerobythorhammer.DivisionByZeroByThorHammerException;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.entropy.Entropy;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.genesystype.GenesysType;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.stackoverflowinbigbang.StackOverflowInBigBang;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.stackoverflowinbigbang.StackOverflowInBigBangException;
+
+import java.time.LocalDate;
+
 /**
  * 
  * 
@@ -26,8 +35,29 @@ package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongroupte
 public class CreateChaosForInstanceCustomImplementation implements hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.CreateChaosForInstance {
 
     @Override
-    public hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.entropy.Entropy apply(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this)  {
-        throw new java.lang.UnsupportedOperationException("Operation not implemented: hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.osgi.actiongrouptest.actiongrouptest.planettransfer.CreateChaosForInstanceExchangeFunctionsComponent");
+    public hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.entropy.Entropy apply(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.magicwand.MagicWand magic) throws hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.divisionbyzerobythorhammer.DivisionByZeroByThorHammerException, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.stackoverflowinbigbang.StackOverflowInBigBangException {
+        if (magic.getPerform() == null) {
+            return Entropy.builder()
+                    .withOhh("Test")
+                    .build();
+        } else if (magic.getPerform().get() == GenesysType.StackOverflowInBingBang) {
+            StackOverflowInBigBang msg = StackOverflowInBigBang.builder()
+                    .withGameOfLifeMessage("Test")
+                    .withGodExists(false)
+                    .withTheDateOfGenesis(LocalDate.now())
+                    .build();
+
+            throw new StackOverflowInBigBangException(msg);
+        } else if (magic.getPerform().get() == GenesysType.DivisionByZeroByThorHammer) {
+            DivisionByZeroByThorHammer msg = DivisionByZeroByThorHammer.builder()
+                    .withKickBack("Test")
+                    .build();
+
+            throw new DivisionByZeroByThorHammerException(msg);
+        }
+        return null;
     }
 
 }
+
+

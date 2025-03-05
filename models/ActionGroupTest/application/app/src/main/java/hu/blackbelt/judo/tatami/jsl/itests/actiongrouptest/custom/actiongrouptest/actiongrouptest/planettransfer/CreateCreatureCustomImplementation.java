@@ -69,6 +69,4 @@ public class CreateCreatureCustomImplementation implements hu.blackbelt.judo.tat
         return optional.orElse(null);
     }
 
-
-
 }

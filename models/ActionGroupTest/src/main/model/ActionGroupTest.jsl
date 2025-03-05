@@ -104,6 +104,8 @@ entity Galaxy {
 
     relation Matter[] matter;
     relation Astronomer discoverer;
+    
+    relation Astronomer[] astronomers;
 }
 
 
@@ -158,8 +160,8 @@ transfer PlanetTransfer(Planet planet) {
 	action void createCreature(CreatureTemplate template);
 	
 	action void bang() throws DivisionByZeroByThorHammer;
-	action Entropy createChaosForInstance();
-	action Entropy createStaticChaos(MagicWand magic) static;
+	action Entropy createChaosForInstance(MagicWand magic) throws DivisionByZeroByThorHammer, StackOverflowInBigBang;
+	action Entropy createStaticChaos(MagicWand magic)  throws DivisionByZeroByThorHammer, StackOverflowInBigBang static;
 
     event create createOn;
     event update updateOn;
@@ -240,7 +242,9 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     relation StarTransfer[] stars <= galaxy.stars eager create delete update;
 
     relation MatterTransfer[] matter <= galaxy.matter choices: Matter.all() create delete update;
-    relation AstronomerTransfer astronomer <= galaxy.discoverer choices: Astronomer.all() eager create delete update;
+    relation AstronomerTransfer astronomer <= galaxy.discoverer choices: galaxy.astronomers eager create delete update;
+
+	relation AstronomerTransfer[] astronomers <= galaxy.astronomers choices:Astronomer.all() eager create delete update;
 
     action void createInterstellarMedium(MatterCreator matterCreator);
     action void createDarkMatter(MatterCreator matterCreator);
@@ -418,6 +422,9 @@ form CreatureTemplateForm(CreatureTemplate t) {
     widget NumericWidget id <= t.id label: "ID";
     
     
+    // TODO error
+    //table SignRow[] signs <= t.signs label:"Signs" icon:"table_rows";
+    
 }
 
 // Sign UI
@@ -434,6 +441,12 @@ view SignView(SignTransfer s) {
     table CreatureRow[] matter <= s.creatures;
 }
 
+form SignForm(SignTransfer s) {
+    widget StringWidget sign <= s.sign label: "Sign";
+    widget BooleanWidget supernatural <= s.supernatural label: "Supernatural";
+	
+    table CreatureRow[] matter <= s.creatures;
+}
 
 
 // TODO check when the actions work the row actions are displayed
@@ -446,6 +459,11 @@ row CreatureRow(CreatureTransfer c) {
 		action void talkToGod(MessageView message selector:MessageRow) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
 }
 
+row CreatureRowForOperationInput(CreatureTransfer c) {
+        column String name <= c.name label: "Name";
+        //column Integer id <= c.id label: "ID";
+
+}
 
 // Planet UI
 
@@ -461,7 +479,16 @@ view PlanetView(PlanetTransfer p) {
 		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
 		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
 		
+		//table actions
 		
+		actions actionGroup2 {
+			action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+			// TODO duplicated react elements
+	//       		action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
+	//   			action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
+   			action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
+		}
+
 		// https://blackbelt.atlassian.net/browse/JNG-6220 Actions are enabled
 		// https://blackbelt.atlassian.net/browse/JNG-6218 self is not available in groups enabled:p.inhabited
 	    group H1 label:"" width:12 orientation:horizontal {
@@ -474,7 +501,7 @@ view PlanetView(PlanetTransfer p) {
 				action void endWar() <= p.endWar label:"End War" icon:"peace" width:4;
 				action void sendASign(SignView input selector:SignRow) <= p.sendASign label:"Send a Sign" icon:"broadcast" width:4; // TODO https://blackbelt.atlassian.net/browse/JNG-6225 Check for JSL validator once issue is fixed
 				action void bang() <= p.bang label:"Bang" icon:"pistol" width:4;
-				action EntropyView createChaosForInstance() <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash" width:4;
+				action EntropyView createChaosForInstance(MagicWandForm magicwand) <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash" width:4;
 				action EntropyView createStaticChaos(MagicWandForm magicwand) <= p.createStaticChaos label:"CreateStaticChaos" icon:"theme-light-dark" width:4;
 			}
 	    }
@@ -490,13 +517,14 @@ view PlanetView(PlanetTransfer p) {
 
 	           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView 
 	             // TODO https://blackbelt.atlassian.net/browse/JNG-6207 table action are not displayed on the table
-		           actions:{
-		           		// enable habitable 
-		           		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
-		           		action void punishCreature(CreatureView creatureView) <= p.punishCreature label:"CreateCreature";
-		           		action void rewardCreature(CreatureView creatureView) <= p.rewardCreature label:"CreateCreature";
-		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
-           		   } selector:CreatureRow;
+//		           actions:{
+//		           		// enable habitable 
+//		           		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+//		           		action void punishCreature(CreatureView creatureView selector:CreatureRow) <= p.punishCreature label:"CreateCreature";
+//		           		action void rewardCreature(CreatureView creatureView selector:CreatureRow) <= p.rewardCreature label:"CreateCreature";
+//		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
+//           		   } 
+           		   selector:CreatureRow;
 	        }
 	    }
 }
@@ -548,6 +576,7 @@ view GalaxyView(GalaxyTransfer g) {
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
             link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
             
+            table AstronomerRow[] astronomers <= g.astronomers form:AstronomerForm view:AstronomerView selector:AstronomerRow;
             
             // TODO https://blackbelt.atlassian.net/browse/JNG-6219 if the astronomer has all crud flag and the representation is button then the parent eContainer is null (not in ActionGroupTest just checked)
             //button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4;
@@ -588,6 +617,9 @@ actor God {
     access MatterTransfer[] matters <= Matter.all() create delete update; // {C,U,D}
     access PlanetTransfer planet <= Planet.all().filter(p | p.name == "Earth").any() create update delete; // {C,U,D}
     access CreatureTransfer[] creatures <= Creature.all() delete update; // {U,D}
+    
+    // for test
+   	access SignTransfer[] signs <= Sign.all() create update delete;
 }
 
 
@@ -601,4 +633,7 @@ menu GodApp(God god) {
     //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menu points
+    
+    // for test
+    //table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
 }
