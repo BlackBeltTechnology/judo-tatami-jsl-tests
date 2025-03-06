@@ -480,14 +480,12 @@ view PlanetView(PlanetTransfer p) {
 		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
 		
 		//table actions
-		
-		actions actionGroup2 {
-			action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
-			// TODO duplicated react elements
-	//       		action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
-	//   			action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
-   			action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
-		}
+		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+		// TODO duplicated react elements
+//       	action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
+//   		action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
+		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
+
 
 		// https://blackbelt.atlassian.net/browse/JNG-6220 Actions are enabled
 		// https://blackbelt.atlassian.net/browse/JNG-6218 self is not available in groups enabled:p.inhabited
