@@ -11,6 +11,13 @@
 
 package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongrouptest.actiongrouptest.planettransfer;
 
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creature.CreatureDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransfer;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransferDao;
+import org.osgi.service.component.annotations.Reference;
+
+import java.util.Optional;
+
 /**
  * 
  * 
@@ -25,9 +32,14 @@ package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongroupte
 @org.osgi.service.component.annotations.Component(immediate = true, service = hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.PunishCreature.class)
 public class PunishCreatureCustomImplementation implements hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.PunishCreature {
 
+    @Reference
+    CreatureTransferDao creatureTransferDao;
+
     @Override
     public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransfer creature)  {
-        throw new java.lang.UnsupportedOperationException("Operation not implemented: hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.osgi.actiongrouptest.actiongrouptest.planettransfer.PunishCreatureExchangeFunctionsComponent");
+        CreatureTransfer creatureTransfer = creatureTransferDao.getById(creature.identifier().getIdentifier()).orElseThrow();
+        creatureTransfer.setPunished(creatureTransfer.getPunished().orElseThrow() + 1);
+        creatureTransferDao.update(creatureTransfer);
     }
 
 }

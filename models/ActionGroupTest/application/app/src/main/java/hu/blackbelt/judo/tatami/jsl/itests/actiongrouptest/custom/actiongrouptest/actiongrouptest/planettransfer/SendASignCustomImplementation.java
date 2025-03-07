@@ -11,6 +11,22 @@
 
 package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongrouptest.actiongrouptest.planettransfer;
 
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creature.Creature;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creature.CreatureDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransfer;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransferDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.creaturetransfer.CreatureTransferForCreate;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransferDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.sign.Sign;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.sign.SignDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.sign.SignForCreate;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.signtransfer.SignTransfer;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.signtransfer.SignTransferDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.signtransfer.SignTransferForCreate;
+import org.osgi.service.component.annotations.Reference;
+
+import java.util.List;
+
 /**
  * 
  * 
@@ -25,9 +41,30 @@ package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongroupte
 @org.osgi.service.component.annotations.Component(immediate = true, service = hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.SendASign.class)
 public class SendASignCustomImplementation implements hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.SendASign {
 
+
+    @Reference
+    CreatureTransferDao creatureTransferDao;
+
+    @Reference
+    SignTransferDao signTransferDao;
+
+    @Reference
+    PlanetTransferDao planetTransferDao;
+
     @Override
     public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.signtransfer.SignTransfer sign)  {
-        throw new java.lang.UnsupportedOperationException("Operation not implemented: hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.osgi.actiongrouptest.actiongrouptest.planettransfer.SendASignExchangeFunctionsComponent");
+        List<CreatureTransfer> creatureTransfers = planetTransferDao.queryCreatures(_this).selectList();
+        SignTransfer _sign = sign;
+        if (_sign == null) {
+            Long n = signTransferDao.countAll();
+            _sign = signTransferDao.create(SignTransferForCreate.builder().withSign(n + "Butterflies").withSupernatural(false).build());
+        }
+
+        for (CreatureTransfer creature : creatureTransfers) {
+            creature.setSigns(creature.getSigns().orElseThrow() + 1);
+            creatureTransferDao.update(creature);
+            signTransferDao.addCreatures(_sign, creature);
+        }
     }
 
 }

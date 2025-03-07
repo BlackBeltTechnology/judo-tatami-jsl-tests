@@ -148,12 +148,14 @@ transfer PlanetTransfer(Planet planet) {
 	action void createLife();
 	action void destroyLife();
 	
+	// required input
 	action void punishCreature(CreatureTransfer creature choices:Creature.all());
 	action void rewardCreature(CreatureTransfer creature choices:Creature.all());
 	
 	action void startWar();
 	action void endWar();
 	
+	// optional input
 	action void sendASign(SignTransfer sign choices:Sign.all().filter(s | s.supernatural));
 	action CreatureTransfer chooseTheMessiah();
 	
@@ -173,7 +175,7 @@ transfer CreatureTemplate {
 	field String name default: "Creature";
     field Integer id default: Creature.all().size() + 1 required;
     
-    //relation SignTransfer[] signs;
+    relation SignTransfer[] signs;
 }
 
 transfer CreatureTransfer(Creature creature) {
@@ -242,9 +244,7 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     relation StarTransfer[] stars <= galaxy.stars eager create delete update;
 
     relation MatterTransfer[] matter <= galaxy.matter choices: Matter.all() create delete update;
-    relation AstronomerTransfer astronomer <= galaxy.discoverer choices: galaxy.astronomers eager create delete update;
-
-	relation AstronomerTransfer[] astronomers <= galaxy.astronomers choices:Astronomer.all() eager create delete update;
+    relation AstronomerTransfer astronomer <= galaxy.discoverer choices: Astronomer.all() eager create delete update;
 
     action void createInterstellarMedium(MatterCreator matterCreator);
     action void createDarkMatter(MatterCreator matterCreator);
@@ -409,7 +409,7 @@ view CreatureView(CreatureTransfer c) {
 	
 	// actions
 	// TODO https://blackbelt.atlassian.net/browse/JNG-6206 Featured actions 3
-	actions actionGroup label:"" {
+	actions actionGroup label:"God actions" width:6 {
 		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
 		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
 		action void talkToGod(MessageView message selector:MessageRow) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
@@ -481,9 +481,9 @@ view PlanetView(PlanetTransfer p) {
 		
 		//table actions represent here for test purpose
 		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
-		// TODO https://blackbelt.atlassian.net/browse/JNG-6232 duplicated react elements
-//       	action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
-//   		action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
+		// optional input
+       	action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
+   		action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
 		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
 
 
@@ -573,9 +573,7 @@ view GalaxyView(GalaxyTransfer g) {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
             link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
-            
-            table AstronomerRow[] astronomers <= g.astronomers form:AstronomerForm view:AstronomerView selector:AstronomerRow;
-            
+           
             // TODO https://blackbelt.atlassian.net/browse/JNG-6219 if the astronomer has all crud flag and the representation is button then the parent eContainer is null (not in ActionGroupTest just checked)
             //button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4;
         }
@@ -627,11 +625,9 @@ menu GodApp(God god) {
     table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
     link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
     
-    // https://blackbelt.atlassian.net/browse/JNG-6215 Transformation error
-    //table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+    table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
     
     // TODO add not ActionGroupTest related menu points
     
-    // https://blackbelt.atlassian.net/browse/JNG-6231 for test
-    //table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
+    table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
 }
