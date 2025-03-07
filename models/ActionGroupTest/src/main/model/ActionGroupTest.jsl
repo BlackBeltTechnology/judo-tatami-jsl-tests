@@ -173,7 +173,7 @@ transfer CreatureTemplate {
 	field String name default: "Creature";
     field Integer id default: Creature.all().size() + 1 required;
     
-    relation SignTransfer[] signs;
+    //relation SignTransfer[] signs;
 }
 
 transfer CreatureTransfer(Creature creature) {
@@ -422,7 +422,7 @@ form CreatureTemplateForm(CreatureTemplate t) {
     widget NumericWidget id <= t.id label: "ID";
     
     
-    // TODO error
+    // TODO https://blackbelt.atlassian.net/browse/JNG-6233
     //table SignRow[] signs <= t.signs label:"Signs" icon:"table_rows";
     
 }
@@ -479,9 +479,9 @@ view PlanetView(PlanetTransfer p) {
 		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
 		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
 		
-		//table actions
+		//table actions represent here for test purpose
 		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
-		// TODO duplicated react elements
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6232 duplicated react elements
 //       	action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
 //   		action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
 		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
@@ -632,6 +632,6 @@ menu GodApp(God god) {
     
     // TODO add not ActionGroupTest related menu points
     
-    // for test
+    // https://blackbelt.atlassian.net/browse/JNG-6231 for test
     //table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
 }
