@@ -28,12 +28,17 @@ enum MatterType {
     intergalacticDust=3;
 }
 
+enum GenesysType {
+	StackOverflowInBingBang=1;
+	DivisionByZeroByThorHammer=2;
+}
+
 ////
 // Entity Layer
 ////
 
 entity Astronomer {
-    field String name;
+    field String name required;
     field Date born;
 }
 
@@ -53,26 +58,21 @@ entity Planet {
     field Boolean inhabited <= self.creatures.size() != 0;
 
     relation Creature[] creatures opposite: planet;
-
-    //actions
 }
 
 entity Creature {
     field String name default: "Creature";
-    identifier Integer id default: Creature.all().size() + 1;
+    identifier Integer id default: Creature.all().size() + 1 required;
     
     field Integer punished default: 0;
     field Integer rewarded default: 0;
     field Integer signs default: 0;
     
-
     relation Planet planet opposite: creatures;
-
-    // actions
 }
 
 entity Matter {
-    field MatterType type;
+    field MatterType type required;
     field MassType mass;
     field LowerCaseString shortName;
 }
@@ -89,7 +89,7 @@ entity Sign {
 }
 
 entity Galaxy {
-    field String name;
+    field String name required;
     field MassType darkMatter <= self.matter.filter(m | m.type == MatterType#dark).sum(m | m.mass);
     field MassType intergalacticDust <= self.matter.filter(m | m.type == MatterType#intergalacticDust).sum(m | m.mass);
     field MassType interstellarMedium <= self.matter.filter(m | m.type == MatterType#interstellarMedium).sum(m | m.mass);
@@ -104,8 +104,8 @@ entity Galaxy {
 
     relation Matter[] matter;
     relation Astronomer discoverer;
-
-    // actions
+    
+    relation Astronomer[] astronomers;
 }
 
 
@@ -114,7 +114,7 @@ entity Galaxy {
 ////
 
 transfer AstronomerTransfer(Astronomer astronomer) {
-    field String name <=> astronomer.name;
+    field String name <=> astronomer.name required;
     field Date born <=> astronomer.born;
 
     // TODO transient messages (single, collection, derived)
@@ -125,13 +125,9 @@ transfer AstronomerTransfer(Astronomer astronomer) {
 }
 
 transfer StarTransfer(Star star) {
-    field String name <=> star.name;
+    field String name <=> star.name required;
 
-	
-	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
-	// Should be eager
-	// TODO https://blackbelt.atlassian.net/browse/JNG-6187
-    relation PlanetTransfer[] planets <= star.planets create delete update;
+    relation PlanetTransfer[] planets <= star.planets eager create delete update;
 
     // TODO observations
     // TODO last observation
@@ -147,29 +143,56 @@ transfer PlanetTransfer(Planet planet) {
     field Boolean habitable <= planet.habitable;
     field Boolean inhabited <= planet.habitable and planet.creatures.size() > 0;
     
-	// TODO Ticket If eager then frontend error (Inline edit 1 parameter instead of 2)
-	// should be eager
-	// TODO https://blackbelt.atlassian.net/browse/JNG-6187
-    relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() create delete update;
+    relation CreatureTransfer[] creatures <= planet.creatures choices:Creature.all() eager delete update;
 
-    // TODO actions (destroyLife, createLife, startWar, endWar, createCreature, punishCreature, rewardCreature, sendASign, chooseTheMessiah, bang, createChaosForInstance, createStaticChaos)
+	action void createLife();
+	action void destroyLife();
+	
+	// required input
+	action void punishCreature(CreatureTransfer creature choices:Creature.all());
+	action void rewardCreature(CreatureTransfer creature choices:Creature.all());
+	
+	action void startWar();
+	action void endWar();
+	
+	// optional input
+	action void sendASign(SignTransfer sign choices:Sign.all().filter(s | s.supernatural));
+	action CreatureTransfer chooseTheMessiah();
+	
+	action void createCreature(CreatureTemplate template);
+	
+	action void bang() throws DivisionByZeroByThorHammer;
+	action Entropy createChaosForInstance(MagicWand magic) throws DivisionByZeroByThorHammer, StackOverflowInBigBang;
+	action Entropy createStaticChaos(MagicWand magic)  throws DivisionByZeroByThorHammer, StackOverflowInBigBang static;
 
     event create createOn;
     event update updateOn;
     event delete deleteOn;
 }
 
+
+transfer CreatureTemplate {
+	field String name default: "Creature";
+    field Integer id default: Creature.all().size() + 1 required;
+    
+    relation SignTransfer[] signs;
+}
+
 transfer CreatureTransfer(Creature creature) {
-    field String name default: "Creature";
-    field Integer id <=> creature.id default: Creature.all().size() + 1;
+    field String name <=> creature.name default: "Creature";
+    field Integer id <=> creature.id default: Creature.all().size() + 1 required;
     
     field Integer punished <=> creature.punished default: 0;
     field Integer rewarded <=> creature.rewarded default: 0;
     field Integer signs <=> creature.signs default: 0;
 
-    relation PlanetTransfer planet <= creature.planet choices:Planet.all() create update delete;
+	// TODO  create, update, delete needed
+	
+	relation PlanetTransfer planet <= creature.planet choices:Planet.all();
 
-    // TODO actions (hateGod, loveGod, talkToGod)
+    action MessageTransfer loveGod();
+    action MessageTransfer hateGod();
+    action void talkToGod(MessageTransfer message choices:Message.all());
 
     event create createOn;
     event update updateOn;
@@ -226,21 +249,53 @@ transfer GalaxyTransfer(Galaxy galaxy) {
     action void createInterstellarMedium(MatterCreator matterCreator);
     action void createDarkMatter(MatterCreator matterCreator);
     action void createIntergalacticDust(MatterCreator matterCreator);
+    
+    relation GalaxyTransfer mySelf <= galaxy update;
 
     event create createOn;
     event update updateOn;
     event delete deleteOn;
 }
 
+// unmapped transfers
 
 transfer MatterCreator {
 	field MassType mass;
 	field LowerCaseString shortNote;
 }
 
+error StackOverflowInBigBang {
+	field String gameOfLifeMessage;
+	field Boolean godExists;
+	field Date theDateOfGenesis;
+}
+
+error DivisionByZeroByThorHammer {
+	field String kickBack;
+}
+
+
+transfer MagicWand {
+	field GenesysType perform;
+}
+
+
+transfer Entropy {
+	field String ohh;
+}
+
 ////
 // UI
 ////
+
+view EntropyView(Entropy e) {
+	widget StringWidget ohh <= e.ohh label:"Ohh" icon:"format_size";
+}
+
+form MagicWandForm(MagicWand m) {
+	widget ComboWidget perform <= m.perform label:"perform" icon:"format-list-numbered";
+}
+
 
 form MatterCreatorForm(MatterCreator m) {
 	widget NumericWidget mass <= m.mass label: "Mass" icon: "blur";
@@ -267,23 +322,41 @@ row MatterRow(MatterTransfer m) {
     column LowerCaseString shortName <= m.shortName label: "shortName" icon: "scatter-plot-outline";
 }
 
+// Message UI
+
+form MessageForm(MessageTransfer m) {
+    widget StringWidget message <= m.message label: "Message" icon: "format_size";
+}
+
+view MessageView(MessageTransfer m) {
+    widget StringWidget message <= m.message label: "Message" icon: "format_size";
+}
+
+row MessageRow(MessageTransfer m) {
+    column String message <= m.message label: "Message" icon: "format_size";
+}
+
+view GalaxyMatterTableView(GalaxyTransfer g) {
+    table MatterRow[] matter <= g.matter view: MatterView form: MatterForm selector:MatterRow width:12;
+}
+
 // Astronomer UI
 
 form AstronomerForm(AstronomerTransfer a) {
-    widget StringWidget name <= a.name label: "Name";
-    widget DateWidget born <= a.born label: "Born";
+    widget StringWidget name <= a.name label: "Name" width:4;
+    widget DateWidget born <= a.born label: "Born" width:4;
 
     // TODO messages
 
 }
 
 view AstronomerView(AstronomerTransfer a) {
-    widget StringWidget name <= a.name label: "Name";
-    widget DateWidget born <= a.born label: "Born";
+    widget StringWidget name <= a.name label: "Name" width:4;
+    widget DateWidget born <= a.born label: "Born" width:4;
 }
 
 row AstronomerRow(AstronomerTransfer a) {
-    column String name <= a.name label: "Name";
+    column String name <= a.name label: "Name"; // TODO sort precedent, Sorting, Format Value
     column Date born <= a.born label: "Born";
 }
 
@@ -297,13 +370,21 @@ form StarForm(StarTransfer s) {
 }
 
 view StarView(StarTransfer s) dialog:true {
-    widget StringWidget name <= s.name label: "Name";
+	// TODO dialog size options
+	group MD label:"" width:12 stretch:true {
+		widget StringWidget name <= s.name label: "Name";
 
-    table PlanetRow[] planets <= s.planets icon: "earth" label:"planets" view:PlanetView form:PlanetForm; // row actions
-
+    table PlanetRow[] planets <= s.planets icon: "earth" label:"planets" view:PlanetView form:PlanetForm width:6
+    
+    
+    // TODO https://blackbelt.atlassian.net/browse/JNG-6205 no modifier for bulk actions from owner
+//    actions: {
+//    	action void starWar() <= s.planets.startWar label:"Start War" icon:"pistol" bulk; 
+//		action void endWar() <= s.planets.endWar label:"End War" icon:"peace" bulk;	
+//    }
+    ;
+	}
     // TODO observations
-
-
 }
 
 row StarRow(StarTransfer s) {
@@ -324,17 +405,65 @@ view CreatureView(CreatureTransfer c) {
 	widget NumericWidget rewarded <= c.rewarded icon: "sparkles"label: "Rewarded";
 	widget NumericWidget punished <= c.punished icon: "weather-lightning" label: "Punished";
 	
-	link PlanetView planet <= c.planet icon: "circle-double" label:"Planet" form:PlanetForm selector:PlanetRow view:PlanetView; // TODO represent as button/link to the view instead of inline relation (no form or selector is relevant here)
+	button PlanetView planet <= c.planet icon: "circle-double" label:"Planet";
+	
+	// actions
+	// TODO https://blackbelt.atlassian.net/browse/JNG-6206 Featured actions 3
+	actions actionGroup label:"God actions" width:6 {
+		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
+		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
+		action void talkToGod(MessageView message selector:MessageRow) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
+	}
 	
 }
 
+form CreatureTemplateForm(CreatureTemplate t) {
+    widget StringWidget name <= t.name icon: "unicorn-variant" label: "Name";
+    widget NumericWidget id <= t.id label: "ID";
+    
+    
+    // TODO https://blackbelt.atlassian.net/browse/JNG-6233
+    //table SignRow[] signs <= t.signs label:"Signs" icon:"table_rows";
+    
+}
+
+// Sign UI
+
+row SignRow(SignTransfer s) {
+    column String sign <= s.sign label: "Sign";
+    column Boolean supernatural <= s.supernatural label: "Supernatural";
+}
+
+view SignView(SignTransfer s) {
+    widget StringWidget sign <= s.sign label: "Sign";
+    widget BooleanWidget supernatural <= s.supernatural label: "Supernatural";
+	
+    table CreatureRow[] matter <= s.creatures;
+}
+
+form SignForm(SignTransfer s) {
+    widget StringWidget sign <= s.sign label: "Sign";
+    widget BooleanWidget supernatural <= s.supernatural label: "Supernatural";
+	
+    table CreatureRow[] matter <= s.creatures;
+}
+
+
+// TODO check when the actions work the row actions are displayed
 row CreatureRow(CreatureTransfer c) {
         column String name <= c.name label: "Name";
         //column Integer id <= c.id label: "ID";
 
-        // TODO row actions (hateGod, loveGod, talkToGod)
+		action MessageView hateGod() <= c.hateGod label:"HateGod" icon:"head-alert-outline";
+		action MessageView loveGod() <= c.loveGod label:"LoveGod" icon:"head-heart-outline";
+		action void talkToGod(MessageView message selector:MessageRow) <= c.talkToGod label:"TalkToGod" icon:"head-question-outline";
 }
 
+row CreatureRowForOperationInput(CreatureTransfer c) {
+        column String name <= c.name label: "Name";
+        //column Integer id <= c.id label: "ID";
+
+}
 
 // Planet UI
 
@@ -343,30 +472,66 @@ form PlanetForm(PlanetTransfer p) {
 }
 
 view PlanetView(PlanetTransfer p) {
+	
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6216 mandatory dialog, conditional dialog
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6217 action container
+		// TODO https://blackbelt.atlassian.net/browse/JNG-6218 enabled condition
+		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
+		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
+		
+		//table actions represent here for test purpose
+		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+		// optional input
+       	action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
+   		action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
+		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
 
-    group H1 label:"" width:12 orientation:horizontal {
-        // actions
-        group actionGroup {
-            // actions
-        }
-    }
-    group H2 label:"" width:12 orientation:horizontal {
-        group Left label:"" width:6 stretch:true {
-            widget StringWidget name <= p.name label: "Name";
-            widget BooleanWidget habitable <= p.habitable label: "Habitable"; // TODO checkbox
-            widget BooleanWidget inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
-            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
-        }
-        group Right label:"" width:6 {
-            // TODO creatures table
-           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" form:CreatureForm view: CreatureView selector:CreatureRow;
-        }
-    }
 
+		// https://blackbelt.atlassian.net/browse/JNG-6220 Actions are enabled
+		// https://blackbelt.atlassian.net/browse/JNG-6218 self is not available in groups enabled:p.inhabited
+	    group H1 label:"" width:12 orientation:horizontal {
+    		// TODO missing enable modifier.
+    		// TODO enable habitable
+			// TODO https://blackbelt.atlassian.net/browse/JNG-6206 Featured actions 2
+			actions actionGroup label:"Play God" icon:"weather-sunset" width:6 {
+				// https://blackbelt.atlassian.net/browse/JNG-6218 missing  enabled modifier for actions
+			    action void starWar() <= p.startWar label:"Start War" icon:"pistol" width:4; 
+				action void endWar() <= p.endWar label:"End War" icon:"peace" width:4;
+				action void sendASign(SignView input selector:SignRow) <= p.sendASign label:"Send a Sign" icon:"broadcast" width:4; // TODO https://blackbelt.atlassian.net/browse/JNG-6225 Check for JSL validator once issue is fixed
+				action void bang() <= p.bang label:"Bang" icon:"pistol" width:4;
+				action EntropyView createChaosForInstance(MagicWandForm magicwand) <= p.createChaosForInstance label:"CreateChaosForInstance" icon:"flash" width:4;
+				action EntropyView createStaticChaos(MagicWandForm magicwand) <= p.createStaticChaos label:"CreateStaticChaos" icon:"theme-light-dark" width:4;
+			}
+	    }
+	    group H2 label:"" width:12 orientation:horizontal {
+	        group Left label:"" width:6 stretch:true {
+	            widget StringWidget name <= p.name label: "Name";
+	            widget BooleanWidget habitable <= p.habitable label: "Habitable"; // TODO checkbox
+	            widget BooleanWidget inhabited <= p.inhabited label: "Inhabited"; // TODO checkbox
+	            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
+	        }
+	        group Right label:"" width:6 {
+
+
+	           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView 
+	             // TODO https://blackbelt.atlassian.net/browse/JNG-6207 table action are not displayed on the table
+//		           actions:{
+//		           		// enable habitable 
+//		           		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
+//		           		action void punishCreature(CreatureView creatureView selector:CreatureRow) <= p.punishCreature label:"CreateCreature";
+//		           		action void rewardCreature(CreatureView creatureView selector:CreatureRow) <= p.rewardCreature label:"CreateCreature";
+//		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
+//           		   } 
+           		   selector:CreatureRow;
+	        }
+	    }
 }
 
-row PlanetRow(PlanetTransfer s) {
-    column String name <= s.name label: "Name";
+row PlanetRow(PlanetTransfer p) {
+    column String name <= p.name label: "Name";
+    column Boolean habitable <= p.habitable label: "Habitable";
+    column Boolean inhabited <= p.inhabited label: "Inhabited";
+    column Boolean peaceful <= p.peaceful label: "Peaceful";
 }
 
 // Galaxy UI
@@ -393,7 +558,7 @@ view GalaxyView(GalaxyTransfer g) {
 
 	    group About icon:"flare" label:"About" width:6 frame:true orientation:horizontal {
 
-			group G orientation:horizontal {
+			group G label:"" orientation:horizontal {
 				widget StringWidget name <= g.name label:"Name" icon:"atom-variant" width:8; //TODO Missing representation selector for String attribute (Text/Input) / MultiLine / Mask / Typehead field / Count Characters
 	        	widget BooleanWidget real <= g.real label:"Real" icon:"check_box" width:4; // TODO Missing representation selector checkbox instead of combo / Value label placement
 			}
@@ -407,23 +572,23 @@ view GalaxyView(GalaxyTransfer g) {
         group Discoverer icon:"telescope" label:"Discoverer" width: 12 frame:true orientation:horizontal {
             widget TimestampWidget discovered <= g.discovered icon: "schedule" width:4;
             // TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            // TODO https://blackbelt.atlassian.net/browse/JNG-6185 not use the width parameter
-            link AstronomerView astronomer <= g.astronomer icon: "related" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
-            // TODO No representation selector Button/Table(Inline) for single relation
-            // TODO If the astronomer relation in the transfer is association the representation should be a button or link by default
+            link AstronomerView astronomer <= g.astronomer label:"Astronomer" icon: "table_rows" width:4 form:AstronomerForm selector:AstronomerRow; // width not working always stretch
+           
+            // TODO https://blackbelt.atlassian.net/browse/JNG-6219 if the astronomer has all crud flag and the representation is button then the parent eContainer is null (not in ActionGroupTest just checked)
+            //button AstronomerView astronomerButton <= g.astronomer icon: "table_rows" width:4;
         }
 
         group Matter label:"Matter" width: 12 frame:true orientation:horizontal {
         	// TODO https://blackbelt.atlassian.net/browse/JNG-6186 range call throws errors
-            table MatterRow[] matter <= g.matter view: MatterView form: MatterForm selector:MatterRow width:12; // TODO It should be link instead of inline table because the transfer relation is an association
-        	// TODO no representation selector Table/Button/Tag/Card for collection relations
+        	// TODO button represented elements are disabled
+			button GalaxyMatterTableView matter <= g.mySelf width:3;
 
 			widget NumericWidget darkMatter <= g.darkMatter label:"Dark Matter" icon:"chart-bubble" width:3;
 			widget NumericWidget intergalacticDust <= g.intergalacticDust label:"Intergalactic Dust" icon:"scatter-plot-outline" width:3;
 			widget NumericWidget interstellarMedium <= g.interstellarMedium label:"Interstellar Medium" icon:"scatter-plot" width:3;
 
             actions Matters label:"Create Matter" icon:"flare" width:3 {
-				action void createDarkMatter(MatterCreatorForm input) <= g.createDarkMatter label:"Hallo Dark Matter" icon:"chevron_right";
+				action void createDarkMatter(MatterCreatorForm input) <= g.createDarkMatter label:"Dark Matter" icon:"chevron_right";
 				action void createIntergalacticDust(MatterCreatorForm input) <= g.createIntergalacticDust label:"Create Intergalactic Dust" icon:"chevron_right";
 				action void createInterstellarMedium(MatterCreatorForm input) <= g.createInterstellarMedium label:"Create Interstellar Medium" icon:"chevron_right";
             }
@@ -444,17 +609,25 @@ row GalaxyRow(GalaxyTransfer g) {
 // Actor
 
 actor God {
-    access GalaxyTransfer[] galaxies <= Galaxy.all() create delete update;
-    access MatterTransfer[] matters <= Matter.all() create delete update;
+    access GalaxyTransfer[] galaxies <= Galaxy.all() create delete update; // {C,U,D}
+    access MatterTransfer[] matters <= Matter.all() create delete update; // {C,U,D}
+    access PlanetTransfer planet <= Planet.all().filter(p | p.name == "Earth").any() create update delete; // {C,U,D}
+    access CreatureTransfer[] creatures <= Creature.all() delete update; // {U,D}
     
-    access PlanetTransfer[] planets <= Planet.all() create delete;
+    // for test
+   	access SignTransfer[] signs <= Sign.all() create update delete;
 }
 
 
 // Menu
 menu GodApp(God god) {
     table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
-    table MatterRow[] matters <= god.matters label:"Matters" icon:"flare" form:MatterForm view:MatterView;
-
-    table PlanetRow[] planets <= god.planets label:"Planets" icon:"flare" form:PlanetForm;
+    table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
+    link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
+    
+    table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+    
+    // TODO add not ActionGroupTest related menu points
+    
+    table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
 }
