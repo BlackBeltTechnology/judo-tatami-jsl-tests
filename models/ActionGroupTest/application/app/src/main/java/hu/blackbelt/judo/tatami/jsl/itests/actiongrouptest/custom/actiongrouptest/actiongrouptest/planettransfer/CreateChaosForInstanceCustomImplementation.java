@@ -1,4 +1,4 @@
-//////////////////////////////////////////////////////////////////////////////
+/// ///////////////////////////////////////////////////////////////////////////
 // G E N E R A T E D    C L A S S
 // ------------------------------
 // Factory expression: #allCustomizableOperations(#model)
@@ -15,27 +15,29 @@ import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.a
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.divisionbyzerobythorhammer.DivisionByZeroByThorHammerException;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.entropy.Entropy;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.genesystype.GenesysType;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.magicwand.MagicWand;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.stackoverflowinbigbang.StackOverflowInBigBang;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.stackoverflowinbigbang.StackOverflowInBigBangException;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.CreateChaosForInstance;
+import org.osgi.service.component.annotations.Component;
 
 import java.time.LocalDate;
 
 /**
- * 
- * 
  * // (jsl/ActionGroupTest/ActionGroupTest/PlanetTransfer/createChaosForInstance)/CreateEmptyOperationBody
- * 
+ * <p>
  * Usage:
- *  1. Rename this file from CreateChaosForInstanceCustomImplementation.java.default to CreateChaosForInstanceCustomImplementation.java
- *  2. Implement method
- *  3. To ignore the generation of CreateChaosForInstanceCustomImplementation.java.default file, put it to .generator-ignore file
- *  4. To inject dao, import @org.osgi.service.component.annotations.* package and use @Reference annotation
+ * 1. Rename this file from CreateChaosForInstanceCustomImplementation.java.default to CreateChaosForInstanceCustomImplementation.java
+ * 2. Implement method
+ * 3. To ignore the generation of CreateChaosForInstanceCustomImplementation.java.default file, put it to .generator-ignore file
+ * 4. To inject dao, import @org.osgi.service.component.annotations.* package and use @Reference annotation
  */
-@org.osgi.service.component.annotations.Component(immediate = true, service = hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.CreateChaosForInstance.class)
-public class CreateChaosForInstanceCustomImplementation implements hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.planettransfer.CreateChaosForInstance {
+@Component(immediate = true, service = CreateChaosForInstance.class)
+public class CreateChaosForInstanceCustomImplementation implements CreateChaosForInstance {
 
     @Override
-    public hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.entropy.Entropy apply(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.planettransfer.PlanetTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.magicwand.MagicWand magic) throws hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.divisionbyzerobythorhammer.DivisionByZeroByThorHammerException, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.stackoverflowinbigbang.StackOverflowInBigBangException {
+    public Entropy apply(PlanetTransfer _this, MagicWand magic) throws DivisionByZeroByThorHammerException, StackOverflowInBigBangException {
         if (magic.getPerform() == null) {
             return Entropy.builder()
                     .withOhh("Test")

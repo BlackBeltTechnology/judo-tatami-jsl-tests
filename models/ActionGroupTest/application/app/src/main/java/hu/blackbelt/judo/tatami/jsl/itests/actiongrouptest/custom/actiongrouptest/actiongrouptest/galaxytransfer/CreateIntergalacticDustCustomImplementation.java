@@ -11,9 +11,13 @@
 
 package hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.custom.actiongrouptest.actiongrouptest.galaxytransfer;
 
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.galaxytransfer.GalaxyTransfer;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.galaxytransfer.GalaxyTransferDao;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.mattercreator.MatterCreator;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.mattertransfer.MatterTransferForCreate;
 import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.mattertype.MatterType;
+import hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.galaxytransfer.CreateIntergalacticDust;
+import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -27,14 +31,14 @@ import org.osgi.service.component.annotations.Reference;
  *  3. To ignore the generation of CreateIntergalacticDustCustomImplementation.java.default file, put it to .generator-ignore file
  *  4. To inject dao, import @org.osgi.service.component.annotations.* package and use @Reference annotation
  */
-@org.osgi.service.component.annotations.Component(immediate = true, service = hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.galaxytransfer.CreateIntergalacticDust.class)
-public class CreateIntergalacticDustCustomImplementation implements hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.operation.actiongrouptest.actiongrouptest.galaxytransfer.CreateIntergalacticDust {
+@Component(immediate = true, service = CreateIntergalacticDust.class)
+public class CreateIntergalacticDustCustomImplementation implements CreateIntergalacticDust {
 
     @Reference
     GalaxyTransferDao galaxyTransferDao;
 
     @Override
-    public void accept(hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.galaxytransfer.GalaxyTransfer _this, hu.blackbelt.judo.tatami.jsl.itests.actiongrouptest.api.actiongrouptest.actiongrouptest.mattercreator.MatterCreator matterCreator)  {
+    public void accept(GalaxyTransfer _this, MatterCreator matterCreator)  {
         Double matter = matterCreator.getMass() != null ? matterCreator.getMass().get() : null;
         String shortNote = matterCreator.getShortNote() != null ? matterCreator.getShortNote().get() : null;
 
