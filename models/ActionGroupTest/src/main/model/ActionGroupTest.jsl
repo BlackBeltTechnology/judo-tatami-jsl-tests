@@ -478,14 +478,6 @@ view PlanetView(PlanetTransfer p) {
 		// TODO https://blackbelt.atlassian.net/browse/JNG-6218 enabled condition
 		action void createLife() <= p.createLife label:"Create Life" icon:"weather-partly-cloudy"; 
 		action void destroyLife() <= p.destroyLife label:"Destroy Life" icon:"weather-night-partly-cloudy";
-		
-		//table actions represent here for test purpose
-//		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
-//		// optional input
-//       	action void punishCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.punishCreature label:"PunishCreature";
-//   		action void rewardCreature(CreatureView creatureView selector:CreatureRowForOperationInput) <= p.rewardCreature label:"RewardCreature";
-//		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessaih"; 
-
 
 		// https://blackbelt.atlassian.net/browse/JNG-6220 Actions are enabled
 		// https://blackbelt.atlassian.net/browse/JNG-6218 self is not available in groups enabled:p.inhabited
@@ -511,16 +503,13 @@ view PlanetView(PlanetTransfer p) {
 	            widget BooleanWidget peaceful <= p.peaceful label: "Peaceful"; // TODO checkbox
 	        }
 	        group Right label:"" width:6 {
-
-
 	           table CreatureRow[] creature <= p.creatures label: "Creatures" icon: "unicorn" view: CreatureView 
-	             // TODO https://blackbelt.atlassian.net/browse/JNG-6207 table action are not displayed on the table
 		           actions:{
 		           		// enable habitable 
-		           		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature";
-		           		action void punishCreature(CreatureView creatureView selector:CreatureRow) <= p.punishCreature label:"CreateCreature";
-		           		action void rewardCreature(CreatureView creatureView selector:CreatureRow) <= p.rewardCreature label:"CreateCreature";
-		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"CreateCreature"; 
+		           		action void createCreature(CreatureTemplateForm template) <= p.createCreature label:"CreateCreature" icon:"chevron_right";
+		           		action void punishCreature(CreatureView creatureView selector:CreatureRow) <= p.punishCreature label:"PunishCreature" icon:"chevron_right";
+		           		action void rewardCreature(CreatureView creatureView selector:CreatureRow) <= p.rewardCreature label:"RewardCreature" icon:"chevron_right";
+		           		action CreatureView chooseTheMessiah() <= p.chooseTheMessiah label:"chooseTheMessiah" icon:"chevron_right";
            		   } 
            		   selector:CreatureRow;
 	        }
