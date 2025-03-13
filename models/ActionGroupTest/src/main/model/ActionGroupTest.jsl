@@ -609,14 +609,15 @@ actor God {
 
 
 // Menu
-menu GodApp(God god) {
-    table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
-    table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
-    link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
-    
-    table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
-    
-    // TODO add not ActionGroupTest related menu points
-    
-    table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
-}
+frontend GodApp(God god)
+    menu: {
+        table GalaxyRow[] galaxies <= god.galaxies label:"Galaxies" icon:"flare" form:GalaxyForm view:GalaxyView;
+        table MatterRow[] matters <= god.matters label:"Matters" icon:"chart-bubble" form:MatterForm view:MatterView;
+        link PlanetView planets <= god.planet label:"Planet" icon:"earth" form:PlanetForm;
+
+        table CreatureRow[] creatures <= god.creatures label:"Creatures" icon:"unicorn-variant" view:CreatureView;
+
+        // TODO add not ActionGroupTest related menu points
+
+        table SignRow[] signs <= god.signs label:"Sings" form:SignForm view:SignView;
+    };
