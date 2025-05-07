@@ -24,7 +24,7 @@
         <judo-dispatcher-api-version>1.0.3.20241127_150146_84f2988d_develop</judo-dispatcher-api-version>
         <judo-sdk-common-version>1.0.4.20250507_121748_7c95be13_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-sdk-common-version>
         <mapper-version>1.0.4.20250222_004041_d68cebb5_develop</mapper-version>
-        <judo-platform-version>2.0.1.20250501_112917_71f33f46_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-platform-version>
+        <judo-platform-version>2.0.1.20250507_131613_d355706f_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-platform-version>
         <judo-rdbms-schema-version>1.0.0.20250507_122232_fca78617_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-rdbms-schema-version>
         <judo-runtime-core-version>1.0.6.20250507_122243_004f998d_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-runtime-core-version>
         <judo-ui-e2e-template-version>1.0.0.20250430_042211_722d44f5_develop</judo-ui-e2e-template-version>
@@ -32,7 +32,7 @@
 
         <judo-meta-jsl-version>1.0.3.20250313_012736_9ca52b8c_develop</judo-meta-jsl-version>
         <judo-tatami-jsl-version>1.1.4.20250507_123055_f5976296_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-tatami-jsl-version>
-        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20250501_114323_ab58c33f_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-jsl-fullstack-karaf-project-template-version>
+        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20250507_125551_0b10b33b_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-jsl-fullstack-karaf-project-template-version>
 
         <judo-ui-typescript-rest-template-version>1.0.0.20250430_041459_e7cc587a_develop</judo-ui-typescript-rest-template-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20250507_124821_9ffc4549_feature_JNG_6177_remove_generic_type_parameter_from_DAO_class</judo-psm-generator-sdk-core-version>
