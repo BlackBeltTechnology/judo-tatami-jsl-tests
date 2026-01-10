@@ -27,8 +27,8 @@
         <judo-platform-version>2.0.1.20251206_083754_d7b80cd3_develop</judo-platform-version>
         <judo-rdbms-schema-version>1.0.0.20251205_160620_afbc0560_develop</judo-rdbms-schema-version>
         <judo-runtime-core-version>1.0.6.20251205_160623_f0e59c71_develop</judo-runtime-core-version>
-        <judo-ui-e2e-template-version>1.0.0.20260108_042822_3645ecad_develop</judo-ui-e2e-template-version>
-        <judo-ui-react-template-version>1.0.0.20260108_005431_48f81867_develop</judo-ui-react-template-version>
+        <judo-ui-e2e-template-version>1.0.0.20260110_042503_000424b3_develop</judo-ui-e2e-template-version>
+        <judo-ui-react-template-version>1.0.0.20260109_144932_5dfb64bc_develop</judo-ui-react-template-version>
 
         <judo-meta-jsl-version>1.0.3.20251205_154624_bafdb8f6_develop</judo-meta-jsl-version>
         <judo-tatami-jsl-version>1.1.4.20251205_161531_d429d3c1_develop</judo-tatami-jsl-version>
