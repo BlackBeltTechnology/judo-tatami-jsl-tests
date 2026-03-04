@@ -31,6 +31,13 @@ Key facts:
 - [karaf-offline/pom.xml](karaf-offline/pom.xml): Offline Karaf distribution for network-isolated deployments
 - [docker/pom.xml](docker/pom.xml): Docker image construction from the Karaf assembly
 
+## Depends on
+
+- [judo-meta-jsl](../../models/judo-meta-jsl): models/judo-meta-jsl
+- [judo-generator-commons](../judo-generator-commons): runtime/judo-generator-commons
+- [judo-platform](../judo-platform): runtime/judo-platform
+- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+
 ## Optional
 
 - [test-models.yaml](test-models.yaml): Central registry of test models, actors, and Playwright test flags
