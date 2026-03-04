@@ -1,0 +1,39 @@
+# JUDO Tatami JSL Tests
+
+> Code generation platform that produces full-stack test applications from JSL (JUDO Scripting Language) model definitions, generating complete Maven projects with backend, React frontend, Karaf/OSGi runtime, and Docker packaging.
+
+Key facts:
+- Java 21, Maven 3.9.2, Maven Daemon (mvnd 1.0-m6-m40)
+- Maven multi-module project with profile-based module activation
+- Handlebars template engine with Spring Expression Language for code generation
+- Generates backend, React frontend, Karaf features, and Docker images from JSL models
+- Uses JUDO platform stack (JSL metamodel, Platform Specific Model transformation, UI templates)
+- License: Eclipse Public License 2.0 (EPL-2.0)
+
+## Docs
+
+- [README.md](README.md): Project overview, architecture diagrams, build commands, and module structure
+- [AGENTS.md](AGENTS.md): Developer guide with build commands, technology stack, coding conventions, and configuration reference
+- [generator-maven-plugin/README.md](generator-maven-plugin/README.md): Maven plugin configuration, template descriptor format, and override mechanism
+- [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD workflow orchestration, branching strategy, and version numbering
+
+## Modules — Generator
+
+- [generator-engine/pom.xml](generator-engine/pom.xml): Core generation logic (TatamiTestModelGenerator) — reads test models from YAML, evaluates SpEL expressions, renders Handlebars templates
+- [generator-maven-plugin/pom.xml](generator-maven-plugin/pom.xml): Maven plugin wrapping the generator with `generate` and `checksum` goals
+- [generator-template/pom.xml](generator-template/pom.xml): Handlebars `.hbs` templates, YAML template descriptors, and helper classes for code generation
+- [generator-overrides/pom.xml.extra-profiles.fragment.hbs](generator-overrides/pom.xml.extra-profiles.fragment.hbs): Template fragment for injecting extra Maven profiles into generated POMs
+
+## Modules — Generated / Runtime
+
+- [models/ActionGroupTest/pom.xml](models/ActionGroupTest/pom.xml): Example test model with JSL source and generated full-stack application
+- [karaf-features/pom.xml](karaf-features/pom.xml): Aggregates OSGi bundles from all models into Karaf feature descriptors
+- [karaf-offline/pom.xml](karaf-offline/pom.xml): Offline Karaf distribution for network-isolated deployments
+- [docker/pom.xml](docker/pom.xml): Docker image construction from the Karaf assembly
+
+## Optional
+
+- [test-models.yaml](test-models.yaml): Central registry of test models, actors, and Playwright test flags
+- [regenerate-project.sh](regenerate-project.sh): Regeneration script that builds the generator and regenerates project structure
+- [.sdkmanrc](.sdkmanrc): SDK versions for Java, Maven, and mvnd
+- [.mvn/jvm.config](.mvn/jvm.config): JVM settings for Maven builds (heap size, module opens for Java 21)
