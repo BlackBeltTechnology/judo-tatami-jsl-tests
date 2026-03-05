@@ -33,10 +33,10 @@ Key facts:
 
 ## Depends on
 
-- [judo-meta-jsl](../../models/judo-meta-jsl): models/judo-meta-jsl
-- [judo-generator-commons](../judo-generator-commons): runtime/judo-generator-commons
-- [judo-platform](../judo-platform): runtime/judo-platform
-- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+- [judo-meta-jsl](../../models/judo-meta-jsl): JSL language toolchain — grammar, parser, validator, code generator, and LSP servers
+- [judo-generator-commons](../judo-generator-commons): Handlebars template-based code generation framework
+- [judo-platform](../judo-platform): Model-driven OSGi runtime platform with REST APIs and Karaf deployment
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
 
 ## Optional
 
