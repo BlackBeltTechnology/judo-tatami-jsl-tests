@@ -32,7 +32,7 @@
 
         <judo-meta-jsl-version>1.0.3.20261128_041401_1265e05c_develop</judo-meta-jsl-version>
         <judo-tatami-jsl-version>1.1.4.20261128_043637_0711ba7f_develop</judo-tatami-jsl-version>
-        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20261128_044529_1ba86ef1_develop</judo-jsl-fullstack-karaf-project-template-version>
+        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20261203_183037_5520116f_develop</judo-jsl-fullstack-karaf-project-template-version>
 
         <judo-ui-typescript-rest-template-version>1.0.0.20261128_041733_b2a7b33a_develop</judo-ui-typescript-rest-template-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20261128_041949_b15f9bbe_develop</judo-psm-generator-sdk-core-version>
