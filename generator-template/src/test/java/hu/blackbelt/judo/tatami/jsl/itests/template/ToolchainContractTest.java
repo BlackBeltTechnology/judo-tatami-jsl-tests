@@ -156,6 +156,26 @@ class ToolchainContractTest {
     }
 
     @Test
+    @DisplayName("TP-70 every goal@execution-id reference judo.sh invokes exists in the reference root pom")
+    void referenceJudoShExecutionsExistInRootPom() throws Exception {
+        // Invocations aimed at the generated application pom (-f ${APP_DIR}) are out of scope: that pom is generated.
+        Pattern execution = Pattern.compile("[\\w.${}-]+:[\\w-]+@([\\w.-]+)");
+        for (Path project : ToolchainTestSupport.referenceProjects()) {
+            String pom = ToolchainTestSupport.text(project.resolve("pom.xml"));
+            for (String line : ToolchainTestSupport.text(project.resolve("judo.sh")).split("\n")) {
+                if (line.contains("-f ${APP_DIR}")) {
+                    continue;
+                }
+                Matcher matcher = execution.matcher(line);
+                while (matcher.find()) {
+                    assertTrue(pom.contains("<id>" + matcher.group(1) + "</id>"), project.getFileName()
+                            + "/judo.sh invokes execution '" + matcher.group(1) + "' that the root pom lacks: " + line.trim());
+                }
+            }
+        }
+    }
+
+    @Test
     @DisplayName("TP-70 reference .gitignore ignores .nodejs and no toolchain file")
     void referenceGitignore() throws Exception {
         assertTrue(ToolchainTestSupport.text(ToolchainTestSupport.repoRoot().resolve(TEMPLATE_DIR + "/gitignore.hbs"))

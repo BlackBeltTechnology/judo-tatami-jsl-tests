@@ -44,6 +44,11 @@ The `judo.sh` template of the reference project SHALL run Maven through the proj
 - **THEN** `mvnw` of the project root is the default Maven
 - **AND** `mvnd` appears only in the `JUDO_MVN` opt-in branch and its documentation
 
+#### Scenario: Invoked executions exist
+- **WHEN** the generated `judo.sh` is scanned for `goal@execution-id` invocations that do not target the generated application pom
+- **THEN** every execution id is declared in the reference project's root `pom.xml`
+- **AND** `judo.sh` has no gitignore refresh step (the reference `.gitignore` is static)
+
 #### Scenario: Validation order
 - **WHEN** the generated `judo.sh` is scanned
 - **THEN** `resolve_maven` is called before `parse_command_args`, and `parse_command_args` before `setup_sdkman`

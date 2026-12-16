@@ -949,19 +949,6 @@ project_version () {
     printf '%s\n' "${output##*$'\n'}"
 }
 
-# After generate-root the first Maven run still used the pom that was current when it started, so the gitignore
-# synchronisation of that run applied the previous exclusion list. The sync and the checksum of the regenerated pom run
-# once more here (non-recursive, no generation), so a changed exclusion list applies in the same command and the
-# checksum of .gitignore is not stale. Skipped without ./mvnw (for example after a rollback).
-refresh_root_gitignore () {
-    [ -f "$PROJECT_ROOT/mvnw" ] || return 0
-    local plugin=hu.blackbelt.judo.meta:judo-jsl-generator-maven-plugin
-    MVNW_VERBOSE=false "$PROJECT_ROOT/mvnw" -B -N -f "${MODEL_DIR}/pom.xml" -DgenerateRoot -DskipApplicationBuild \
-        ${plugin}:synchronizeGitignore@synchronize-root-gitignore \
-        ${plugin}:resetChecksum@reset-root-checksums \
-        ${plugin}:checksum@generate-root-checksum
-}
-
 # sdkman provides the JDK and the Maven daemon pinned in .sdkmanrc, never a Maven (that is ./mvnw). It is applied from the
 # project root; only missing candidates are installed. JUDO_SDKMAN=0 skips every sdkman call. Output goes to stderr.
 setup_sdkman () {
@@ -1185,9 +1172,7 @@ if [ $generateRoot -eq 1 ]; then
     if [ $ignoreGenerateChecksum -eq 1 ]; then
         mvnargs="$mvnargs -DvalidateChecksum=false"
     fi
-    "$MVN" clean compile $mvnargs -f ${MODEL_DIR} -U || exit $?
-    refresh_root_gitignore
-    exit $?
+    "$MVN" clean compile $mvnargs -f ${MODEL_DIR} -U ; exit $?
 fi
 
 if [ $generate -eq 1 ]; then
