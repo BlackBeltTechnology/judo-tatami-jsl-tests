@@ -37,13 +37,13 @@ run `./regenerate-project.sh`.
 
 **Repository:** BlackBeltTechnology/judo-tatami-jsl-tests ·
 **License:** EPL-2.0 · **Java:** 21 (Zulu, via SDKMAN) ·
-**Build:** Maven 3.9.2 with Maven Daemon (mvnd 1.0-m6-m40), `${revision}` = `1.0.0-SNAPSHOT` ·
+**Build:** Maven wrapper (`./mvnw`, Maven 3.9.4; `mvnd` optional, only via `JUDO_MVN=mvnd` in scripts), `${revision}` = `1.0.0-SNAPSHOT` ·
 **Package namespace:** `hu.blackbelt.judo.tatami.jsl.itests.*`.
 
 ## Reactor map
 
 The root `pom.xml` declares **no unconditional `<modules>`** — every reactor
-entry is activated exclusively by a profile property, so a bare `mvn install`
+entry is activated exclusively by a profile property, so a plain `./mvnw install`
 builds the parent alone.
 
 <modules>
@@ -79,26 +79,26 @@ builds the parent alone.
 ./regenerate-project.sh
 
 # Build generator modules only
-mvn -DgeneratorCompile=true clean install
+./mvnw -DgeneratorCompile=true clean install
 
 # Regenerate model POMs, karaf features, and GitHub Actions workflows
-mvn -DmodulesGeneration=true install
+./mvnw -DmodulesGeneration=true install
 
 # Build model projects (JSL compilation + application generation)
-mvn -Dmodels=true install
+./mvnw -Dmodels=true install
 
 # Run E2E tests
-mvn -De2e=true install
+./mvnw -De2e=true install
 
 # Build Karaf/Docker distributions
-mvn -Ddist=true install
+./mvnw -Ddist=true install
 
 # Skip tests during any build
-mvn install -DskipTests
+./mvnw install -DskipTests
 ```
 
-The Maven wrapper (`./mvnw`) is available; the project primarily drives builds
-through SDKMAN-managed `mvnd` for parallelism. `models/<Name>/prepare-test.sh`
+All builds run through the Maven wrapper (`./mvnw`); `regenerate-project.sh`
+uses `mvnd` only when `JUDO_MVN=mvnd` is set (change project-local-toolchain). `models/<Name>/prepare-test.sh`
 prepares a single model project for a test run.
 
 ### Maven Profiles
@@ -130,8 +130,8 @@ prepares a single model project for a test run.
 - **Keycloak 23.0** — authentication for test deployments
 
 ### Build & quality
-- **Maven 3.9.2** with wrapper (`mvnw`)
-- **Maven Daemon (mvnd)** for parallel builds
+- **Maven 3.9.4** via the wrapper (`./mvnw`)
+- **Maven Daemon (mvnd)** optional (`JUDO_MVN=mvnd`)
 - **flatten-maven-plugin 1.5.0** — CI-friendly POM resolution using `${revision}`
 - **maven-bundle-plugin 5.1.9** — OSGi bundle generation
 - **checksum-maven-plugin 1.10** — artifact integrity verification
@@ -156,8 +156,8 @@ prepares a single model project for a test run.
   `<modules>`.
 - `generator-template/src/main/resources/tatami-tests.yaml` is the template
   descriptor enumerating every generated file.
-- Toolchain pinning lives in `.sdkmanrc` (Java 21.0.4-zulu, Maven 3.9.2, mvnd
-  1.0-m6-m40); JVM settings (1–2 GB heap, Java 21 module opens) in
+- Toolchain pinning: `.sdkmanrc` pins only the JDK (21.0.4-zulu; the reference
+  projects pin their own 21.0.7-zulu), Maven comes from `./mvnw`; JVM settings (1–2 GB heap, Java 21 module opens) in
   `.mvn/jvm.config`; wagon extensions (file + WebDAV) in `.mvn/extensions.xml`.
 - `regenerate-project.sh` builds the generator, runs generation, and copies the
   output back over the repo root.
@@ -171,8 +171,7 @@ prepares a single model project for a test run.
 
 **Required:**
 - Java 21 JDK (install via `sdk env` if using SDKMAN)
-- Maven 3.9.2+
-- Maven Daemon (mvnd) for parallel builds
+- No global Maven: use `./mvnw` (Maven Daemon optional via `JUDO_MVN=mvnd`)
 - Node.js 18+ and pnpm 8+ (for frontend and E2E tests)
 
 **Recommended:**
