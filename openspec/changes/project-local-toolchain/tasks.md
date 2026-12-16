@@ -7,8 +7,8 @@ Part of feature: **project-local-toolchain**
 No test sources exist outside the reference model. The static check (6.1.1) is new infra. Product-itest exemplar: the module's existing reactor build of `models/ActionGroupTest`.
 
 ### 6.1 Tests first
-- [ ] 6.1.1 Add unit test: reference root satisfies the toolchain contract — no in-module exemplar (new static check modelled on the ESM template's `PipelineLayoutTest.java`); Triple: regenerated `models/ActionGroupTest/` root / static check / wrappers, `.gitattributes` and line endings, `judo.sh` `JUDO_MVN` selection, `.sdkmanrc` without `maven`, `gitignore` with `.nodejs` and no toolchain file; duplicated defaults equal the JSL template defaults (test-plan #TP-70). Verify it fails on the current generator-template.
-- [ ] 6.1.2 Add unit test: generator-template line endings — copy harness glue from 6.1.1; Triple: repo sources / `git ls-files --eol` + `.gitattributes` / `.cmd.hbs` `i/crlf`, scripts `i/lf` (test-plan #TP-17)
+- [x] 6.1.1 Add unit test: reference root satisfies the toolchain contract — no in-module exemplar (new static check modelled on the ESM template's `PipelineLayoutTest.java`); Triple: regenerated `models/ActionGroupTest/` root / static check / wrappers, `.gitattributes` and line endings, `judo.sh` `JUDO_MVN` selection, `.sdkmanrc` without `maven`, `gitignore` with `.nodejs` and no toolchain file; duplicated defaults equal the JSL template defaults (test-plan #TP-70). Verify it fails on the current generator-template.
+- [x] 6.1.2 Add unit test: generator-template line endings — copy harness glue from 6.1.1; Triple: repo sources / `git ls-files --eol` + `.gitattributes` / `.cmd.hbs` `i/crlf`, scripts `i/lf` (test-plan #TP-17)
 - [ ] 6.1.3 Add product-itest check: reference model still builds — copy harness glue from the module's reactor build of `models/ActionGroupTest`; Triple: model regenerated with the feature template versions / build / green (test-plan #TP-72)
 
 ### 6.2 Implementation (D10)
