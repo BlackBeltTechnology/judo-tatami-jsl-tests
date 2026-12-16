@@ -4,7 +4,7 @@ set -e
 
 ./judo.sh stop
 
-mvn clean
+./mvnw clean
 
  rm -rf ./application
 
