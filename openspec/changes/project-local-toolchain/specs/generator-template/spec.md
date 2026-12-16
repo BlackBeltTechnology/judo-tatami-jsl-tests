@@ -35,14 +35,16 @@ The generated `.gitignore` of a reference project SHALL contain `.nodejs` (the N
 - **WHEN** the reference project root is regenerated
 - **THEN** `pnpmw` pins the default Node, pnpm and frontend-maven-plugin versions, `maven-wrapper.properties` points at the default Maven version in the default repository, and `.sdkmanrc` pins the default JDK and mvnd
 
-### Requirement: Reference `judo.sh` SHALL select Maven through the project wrapper
+### Requirement: Reference `judo.sh` SHALL select Maven through JUDO_MVN with the mvnd default and the project wrapper as switch and fallback
 
-The `judo.sh` template of the reference project SHALL run Maven through the project's `mvnw` by default. `JUDO_MVN` SHALL be able to select `mvnd` only (any other value SHALL be rejected), and `JUDO_SDKMAN=0` SHALL skip sdkman. `JUDO_MVN` validation and argument parsing SHALL precede the sdkman call. It SHALL NOT contain `install_maven_wrapper` or a bare `mvn`/`mvnd` command.
+The `judo.sh` template of the reference project SHALL run build invocations through `mvnd` when `JUDO_MVN` is unset or empty and `mvnd` is available after the sdkman step, else through the project's `mvnw` with one stderr notice. `JUDO_MVN` SHALL be able to select `mvnw` or `mvnd`; any other value SHALL be rejected before anything else runs. `regenerate-project.sh` SHALL select Maven the same way. Neither SHALL contain `install_maven_wrapper` or a bare `mvn`/`mvnd` command.
 
-#### Scenario: Default and opt-in Maven selection
+#### Scenario: Default, fallback and switch Maven selection
 - **WHEN** the generated `judo.sh` is scanned
-- **THEN** `mvnw` of the project root is the default Maven
-- **AND** `mvnd` appears only in the `JUDO_MVN` opt-in branch and its documentation
+- **THEN** `validate_judo_mvn` precedes the usage text, argument parsing and `setup_sdkman`, and `resolve_maven` is called only lazily before Maven invocations
+- **AND** `mvnd` is the default, `mvnw` of the project root is the fallback (one notice) and the `JUDO_MVN=mvnw` switch
+- **AND** daemon stop/purge runs whenever the selected Maven is mvnd, and version evaluation stays on `mvnw`
+- **AND** `JUDO_SDKMAN=0` skips sdkman, and `regenerate-project.sh` does not abort silently when `sdk env` fails
 
 #### Scenario: Invoked executions exist
 - **WHEN** the generated `judo.sh` is scanned for `goal@execution-id` invocations that do not target the generated application pom

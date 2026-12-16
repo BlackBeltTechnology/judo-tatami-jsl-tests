@@ -132,27 +132,98 @@ class ToolchainContractTest {
     }
 
     @Test
-    @DisplayName("TP-70 reference judo.sh selects Maven through JUDO_MVN with the mvnw default")
+    @DisplayName("TP-70 reference judo.sh selects Maven through JUDO_MVN with the mvnd default and the mvnw fallback")
     void referenceJudoShMavenSelection() throws Exception {
         for (Path project : ToolchainTestSupport.referenceProjects()) {
             String judo = ToolchainTestSupport.text(project.resolve("judo.sh"));
-            assertTrue(judo.contains("MVN=\"$PROJECT_ROOT/mvnw\""), "mvnw must be the default Maven");
-            assertTrue(judo.contains("mvnd | mvnd.cmd | mvnd.exe)"), "JUDO_MVN may name only mvnd");
+            assertTrue(judo.contains("MVN=\"$PROJECT_ROOT/mvnw\""), "mvnw must stay the pinned fallback and switch");
+            assertTrue(judo.contains("mvnd | mvnd.cmd | mvnd.exe)"), "JUDO_MVN may name mvnd");
+            assertTrue(judo.contains("mvnw | mvnw.cmd)"), "JUDO_MVN may name the project's mvnw");
             assertFalse(judo.contains("install_maven_wrapper"), "no hand-made wrapper installation");
             assertTrue(judo.contains("JUDO_SDKMAN"), "JUDO_SDKMAN=0 must skip sdkman");
 
             Pattern commandPosition = Pattern.compile("(^|\\$\\(|;|&&|\\|\\|)\\s*mvnd?\\s+(?![|)])");
-            for (String line : judo.split("\n")) {
+            // The usage text is prose, not commands; everything else is scanned.
+            String commands = judo.replace(functionBody(judo, "print-help"), "");
+            for (String line : commands.split("\n")) {
                 assertFalse(commandPosition.matcher(line).find(), "bare mvn/mvnd command in judo.sh: " + line);
             }
 
-            int resolve = lineOf(judo, "resolve_maven");
+            // Phase one: syntax only, before the usage text, argument parsing and sdkman.
+            int validate = lineOf(judo, "validate_judo_mvn");
+            int usage = lineOf(judo, "[ $# -eq 0 ] && print-help && exit 0");
             int parse = lineOf(judo, "parse_command_args");
             int sdkman = lineOf(judo, "setup_sdkman");
-            assertTrue(resolve > 0 && resolve < parse && parse < sdkman,
-                    "JUDO_MVN validation and argument parsing must precede setup_sdkman (" + resolve + "," + parse
-                            + "," + sdkman + ")");
+            assertTrue(validate > 0 && validate < usage && usage < parse && parse < sdkman,
+                    "JUDO_MVN validation, usage and argument parsing must precede setup_sdkman (" + validate + ","
+                            + usage + "," + parse + "," + sdkman + ")");
+            assertEquals(-1, lineOf(judo, "resolve_maven"), "no unconditional top-level resolve_maven call");
+
+            // Phase two: lazy, printed once, before the first Maven invocation, after sdkman (and its selfupdate).
+            String resolve = functionBody(judo, "resolve_maven");
+            assertTrue(resolve.contains("[ \"${MVN_RESOLVED:-0}\" -eq 1 ] && return 0"), "resolve_maven runs once");
+            assertTrue(resolve.contains("command -v mvnd"), "the default looks for mvnd");
+            assertTrue(resolve.contains("mvnd is not available") && resolve.contains("JUDO_MVN=mvnw"),
+                    "the fallback prints one notice naming JUDO_MVN=mvnw");
+            assertTrue(resolve.contains("cannot be executed") && resolve.contains("exit 22"),
+                    "an explicit but missing mvnd fails naming JUDO_MVN=mvnw");
+            assertTrue(resolve.contains("MVN=\"$PROJECT_ROOT/mvnw\""), "the wrapper is the root's, path-qualified");
+            assertEquals(2, resolve.split("command -v mvnd.cmd", -1).length - 1,
+                    "msys/cygwin: both the default and the explicit bare JUDO_MVN=mvnd also try mvnd.cmd");
+            for (String function : List.of("build", "upgrade_postgresql_schema")) {
+                String body = functionBody(judo, function);
+                assertTrue(body.contains("resolve_maven") && body.contains("\"$MVN\"")
+                                && body.indexOf("resolve_maven") < body.indexOf("\"$MVN\""),
+                        function + " must resolve Maven before its first Maven invocation");
+            }
+            String[] lines = judo.split("\n");
+            for (String block : List.of("update", "generateRoot", "generate")) {
+                int start = lineOf(judo, "if [ $" + block + " -eq 1 ]; then");
+                assertTrue(start > 0, "missing " + block + " block");
+                int resolveAt = -1;
+                int mavenAt = -1;
+                for (int i = start; i < lines.length && !lines[i].equals("fi"); i++) {
+                    if (resolveAt < 0 && lines[i].trim().equals("resolve_maven")) {
+                        resolveAt = i;
+                    }
+                    if (mavenAt < 0 && lines[i].contains("\"$MVN\"")) {
+                        mavenAt = i;
+                    }
+                }
+                assertTrue(resolveAt > 0 && resolveAt < mavenAt, block + " block must resolve Maven before invoking it");
+                assertTrue(lines[resolveAt + 1].trim().equals("stop_maven_daemon"),
+                        block + " block must stop the daemon right after resolving");
+            }
+            int update = lineOf(judo, "if [ $update -eq 1 ]; then");
+            assertTrue(lines[update].trim().equals("sdkman_selfupdate") && lines[update + 1].trim().equals("resolve_maven"),
+                    "update resolves Maven after the sdkman selfupdate");
+
+            // Daemon commands run whenever mvnd is selected; helpers stay on the wrapper.
+            assertTrue(functionBody(judo, "stop_maven_daemon").contains("MVN_IS_MVND -eq 1"),
+                    "stop/purge whenever the selected Maven is mvnd");
+            assertTrue(functionBody(judo, "project_version").contains("\"$PROJECT_ROOT/mvnw\""),
+                    "version evaluation stays on the wrapper");
+            assertTrue(judo.contains("JUDO_MVN=mvnw"), "usage documents the mvnw switch");
         }
+    }
+
+    @Test
+    @DisplayName("TP-70 regenerate-project.sh selects Maven like judo.sh and guards sdk env")
+    void regenerateScriptSelectsMaven() throws Exception {
+        String script = ToolchainTestSupport.text(ToolchainTestSupport.repoRoot().resolve("regenerate-project.sh"));
+        assertTrue(script.contains("mvnd | mvnd.cmd | mvnd.exe)") && script.contains("mvnw | mvnw.cmd)"),
+                "JUDO_MVN may name mvnd or mvnw");
+        assertTrue(script.contains("command -v mvnd"), "mvnd is the default when available");
+        assertEquals(2, script.split("command -v mvnd.cmd", -1).length - 1,
+                "msys/cygwin: default and explicit bare mvnd also try mvnd.cmd");
+        assertTrue(script.contains("MVN=./mvnw"), "the wrapper is the fallback and the switch");
+        assertTrue(script.contains("mvnd is not available"), "one fallback notice");
+        assertTrue(script.contains("exit 22"), "rejected JUDO_MVN values exit 22");
+        assertTrue(script.contains("JUDO_SDKMAN"), "JUDO_SDKMAN=0 skips sdkman");
+        assertFalse(script.lines().anyMatch(l -> l.trim().equals("sdk env")),
+                "a bare 'sdk env' aborts under set -e; it must be guarded");
+        assertTrue(script.contains("sdk env ||"), "sdk env must be guarded with a clear message");
+        assertFalse(Pattern.compile("(^|\\s)(mvnd?)\\s+-").matcher(script).find(), "no bare mvn/mvnd in the script");
     }
 
     @Test
@@ -189,6 +260,23 @@ class ToolchainContractTest {
                 assertEquals(1, exit, relative + " must not be ignored by git");
             }
         }
+    }
+
+    /** Text of the shell function (from its definition line to the closing brace at column 0). */
+    private static String functionBody(String script, String name) {
+        String[] lines = script.split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith(name + " () {")) {
+                StringBuilder body = new StringBuilder();
+                for (int j = i; j < lines.length; j++) {
+                    body.append(lines[j]).append('\n');
+                    if (lines[j].equals("}")) {
+                        return body.toString();
+                    }
+                }
+            }
+        }
+        throw new AssertionError("function not found: " + name);
     }
 
     /** 1-based number of the first line that is exactly the given command at column 0 (not a function definition). */

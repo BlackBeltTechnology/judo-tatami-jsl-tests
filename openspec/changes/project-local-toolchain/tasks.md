@@ -18,3 +18,7 @@ No test sources exist outside the reference model. The static check (6.1.1) is n
 - [x] 6.2.4 Regenerate and commit the reference model. Verify TP-70 and TP-72.
 - [x] 6.2.5 Module OpenSpec change: `generator-template` delta. Update directory `AGENTS.md` rows. Verify `openspec validate --strict` in the module.
 
+### 6.3 mvnd default (change `mvnd-default`, JNG-6469)
+- [x] 6.3.1 `ToolchainContractTest`: `judo.sh` selection (`validate_judo_mvn` first, lazy `resolve_maven`, mvnd default, `mvnw` fallback/switch, daemon stop whenever mvnd, helpers on `mvnw`) and `regenerate-project.sh` checks; verified failing before the change.
+- [x] 6.3.2 `models/model/judo.sh.hbs` mirrors the ESM template; `regenerate-project.sh` defaults to mvnd (`JUDO_MVN=mvnw` switch, one-notice fallback, `sdk env` guarded, `JUDO_SDKMAN=0`); module `.sdkmanrc` pins `mvnd`; README.md/AGENTS.md aligned.
+- [x] 6.3.3 Regenerate and commit the reference model (only `judo.sh` changes).

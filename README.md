@@ -5,7 +5,7 @@ This project generates and executes small full-stack JUDO applications as a show
 ## Requirements
 
 - Java 21 JDK (managed via SDKMAN — see `.sdkmanrc`)
-- No global Maven: the Maven wrapper `./mvnw` (Maven Daemon optional via `JUDO_MVN=mvnd`)
+- No global Maven: the Maven wrapper `./mvnw` for manual builds. `regenerate-project.sh` and the reference `judo.sh` use the Maven Daemon (mvnd, pinned in `.sdkmanrc`) by default and fall back to `./mvnw` with a notice when mvnd is missing; `JUDO_MVN=mvnw` selects the wrapper
 - Node.js 18+ and pnpm 8+ (for frontend/E2E tests)
 
 ## Project Architecture
