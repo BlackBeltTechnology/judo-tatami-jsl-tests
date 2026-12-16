@@ -5,7 +5,7 @@ This project generates and executes small full-stack JUDO applications as a show
 ## Requirements
 
 - Java 21 JDK (managed via SDKMAN — see `.sdkmanrc`)
-- Maven 3.9.2 / Maven Daemon (mvnd) 1.0-m6-m40
+- No global Maven: the Maven wrapper `./mvnw` (Maven Daemon optional via `JUDO_MVN=mvnd`)
 - Node.js 18+ and pnpm 8+ (for frontend/E2E tests)
 
 ## Project Architecture
@@ -134,7 +134,7 @@ sequenceDiagram
     participant Templates as tatami-tests.yaml + .hbs
     participant FS as File System
 
-    CI->>Mojo: mvn -DmodulesGeneration=true install
+    CI->>Mojo: ./mvnw -DmodulesGeneration=true install
     Mojo->>Mojo: setContextClassLoader()
     Mojo->>YAML: loadYamlURL()
     YAML-->>Mojo: TestModels (models + actors)
@@ -169,11 +169,11 @@ The build is split into phases, each activated by a Maven property:
 ./regenerate-project.sh
 
 # Individual phases:
-mvn -DgeneratorCompile=true clean install    # Build the generator engine + plugin + templates
-mvn -DmodulesGeneration=true install         # Regenerate model POMs, karaf features, workflows
-mvn -Dmodels=true install                    # Build model projects (JSL compilation)
-mvn -De2e=true install                       # Run E2E tests
-mvn -Ddist=true install                      # Build Karaf + Docker distributions
+./mvnw -DgeneratorCompile=true clean install    # Build the generator engine + plugin + templates
+./mvnw -DmodulesGeneration=true install         # Regenerate model POMs, karaf features, workflows
+./mvnw -Dmodels=true install                    # Build model projects (JSL compilation)
+./mvnw -De2e=true install                       # Run E2E tests
+./mvnw -Ddist=true install                      # Build Karaf + Docker distributions
 ```
 
 ### Build Switches
