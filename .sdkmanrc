@@ -1,3 +1,4 @@
+# JDK and mvnd (the default Maven of regenerate-project.sh; JUDO_MVN=mvnw uses ./mvnw instead). Never a maven: the
+# wrapper ./mvnw pins it. The reference projects under models/ pin their own JDK (21.0.7-zulu) in their generated .sdkmanrc.
 java=21.0.4-zulu
-maven=3.9.2
-mvnd=1.0-m6-m40
+mvnd=1.0.2
