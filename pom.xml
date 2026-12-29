@@ -24,18 +24,18 @@
         <judo-dispatcher-api-version>1.0.3.20261208_192226_d1c81848_develop</judo-dispatcher-api-version>
         <judo-sdk-common-version>1.0.4.20261228_162741_e8c35a42_develop</judo-sdk-common-version>
         <mapper-version>1.0.4.20261208_192443_8aafd4ff_develop</mapper-version>
-        <judo-platform-version>2.0.1.20261228_170148_f4657bf0_develop</judo-platform-version>
-        <judo-rdbms-schema-version>1.0.0.20261228_164637_bb2e0a31_develop</judo-rdbms-schema-version>
-        <judo-runtime-core-version>1.0.6.20261228_160926_295296d8_develop</judo-runtime-core-version>
+        <judo-platform-version>2.0.1.20261228_233953_06312bbb_develop</judo-platform-version>
+        <judo-rdbms-schema-version>1.0.0.20261228_233044_268f3e5f_develop</judo-rdbms-schema-version>
+        <judo-runtime-core-version>1.0.6.20261228_233250_e7344177_develop</judo-runtime-core-version>
         <judo-ui-e2e-template-version>1.0.0.20261228_163623_4f1fcc93_develop</judo-ui-e2e-template-version>
         <judo-ui-react-template-version>1.0.0.20261228_163013_e33157e2_develop</judo-ui-react-template-version>
 
         <judo-meta-jsl-version>1.0.3.20261228_161439_cbb2e819_develop</judo-meta-jsl-version>
-        <judo-tatami-jsl-version>1.1.4.20261228_164914_67d6e9e9_develop</judo-tatami-jsl-version>
-        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20261228_165750_8e586bd7_develop</judo-jsl-fullstack-karaf-project-template-version>
+        <judo-tatami-jsl-version>1.1.4.20261229_000605_78dd7e88_develop</judo-tatami-jsl-version>
+        <judo-jsl-fullstack-karaf-project-template-version>1.0.0.20261229_001127_e73c3d0e_develop</judo-jsl-fullstack-karaf-project-template-version>
 
         <judo-ui-typescript-rest-template-version>1.0.0.20261228_162751_877f8e1c_develop</judo-ui-typescript-rest-template-version>
-        <judo-psm-generator-sdk-core-version>1.0.0.20261228_162952_5f4589a3_develop</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20261228_231703_46ba81f6_develop</judo-psm-generator-sdk-core-version>
 
         <judo-generator-commons-version>1.0.0.20261227_091210_59d6d990_develop</judo-generator-commons-version>
         <epsilon-runtime-version>2.8.0.20261228_084318_5cb6432e_develop</epsilon-runtime-version>
