@@ -126,7 +126,7 @@ prepares a single model project for a test run.
 - **Handlebars 4.4.0** (via jknack) — template engine for `.hbs` files
 - **Spring Expression Language 5.0.0** — expressions in YAML descriptors (`factoryExpression`, `pathExpression`)
 - **Jackson 2.17.2** (YAML) — deserialization of `test-models.yaml` and template configs
-- **Lombok 1.18.34** — `@Builder`, `@Getter`, `@Setter`, `@Slf4j` throughout
+- **Lombok 1.18.48** — `@Builder`, `@Getter`, `@Setter`, `@Slf4j` throughout
 - **Apache Karaf 4.4.7** — OSGi runtime and feature assembly
 - **Keycloak 23.0** — authentication for test deployments
 
