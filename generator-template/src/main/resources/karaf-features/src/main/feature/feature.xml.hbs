@@ -11,8 +11,8 @@
     <repository>mvn:hu.blackbelt.judo.platform/judo-platform-sdk-karaf-features/${judo-platform-version}/xml/features</repository>
 
     <feature name="tatami-jsl-tests-prototype" version="${project.version}" description="JUDO tatami-jsl-tests" install="false">
-        <feature>pax-cdi-weld</feature>
         <feature>judo-platform-default-sdk</feature>
+        <bundle>mvn:io.swagger.core.v3/swagger-annotations/2.2.8</bundle>
     </feature>
 
     {{# each model.models as |model| }}

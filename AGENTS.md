@@ -37,7 +37,7 @@ run `./regenerate-project.sh`.
 
 **Repository:** BlackBeltTechnology/judo-tatami-jsl-tests ·
 **License:** EPL-2.0 · **Java:** 21 (Zulu, via SDKMAN) ·
-**Build:** Maven wrapper (`./mvnw`, Maven 3.9.4; `regenerate-project.sh` and the reference `judo.sh` default to `mvnd`, `JUDO_MVN=mvnw` selects the wrapper), `${revision}` = `1.0.0-SNAPSHOT` ·
+**Build:** Maven wrapper (`./mvnw`, Maven 3.9.4; `regenerate-project.sh` and the reference `judo.sh` default to `mvnd`, `JUDO_MVN=mvnw` selects the wrapper), `${revision}` = `2.0.0-SNAPSHOT` ·
 **Package namespace:** `hu.blackbelt.judo.tatami.jsl.itests.*`.
 
 ## Reactor map
@@ -127,7 +127,7 @@ prepares a single model project for a test run.
 - **Spring Expression Language 5.0.0** — expressions in YAML descriptors (`factoryExpression`, `pathExpression`)
 - **Jackson 2.17.2** (YAML) — deserialization of `test-models.yaml` and template configs
 - **Lombok 1.18.48** — `@Builder`, `@Getter`, `@Setter`, `@Slf4j` throughout
-- **Apache Karaf 4.4.7** — OSGi runtime and feature assembly
+- **Apache Karaf 4.5.1** — OSGi runtime and feature assembly
 - **Keycloak 23.0** — authentication for test deployments
 
 ### Build & quality
@@ -182,7 +182,7 @@ prepares a single model project for a test run.
 ## Git workflow
 
 - **Main branch:** `develop` · **Release branch:** `master` (latest released sources)
-- **Versioning:** `${revision}` = `1.0.0-SNAPSHOT`, resolved by flatten-maven-plugin for CI
+- **Versioning:** `${revision}` = `2.0.0-SNAPSHOT`, resolved by flatten-maven-plugin for CI
 - **Branching model:** GitFlow — `feature/`, `release/`, `bugfix/`, `support/`, `hotfix/`
 - **Commit rule:** every commit must reference a JIRA ticket (`JNG-xxx`)
 - **CI runner:** custom `judong` self-hosted runner
