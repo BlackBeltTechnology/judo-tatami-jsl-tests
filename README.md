@@ -211,7 +211,7 @@ npx playwright test
 
 ```bash
 # Load and run a versioned Docker image
-export VERSION=1.0.0-SNAPSHOT
+export VERSION=2.0.0-SNAPSHOT
 curl -u $NEXUS_USER:$NEXUS_PASSWORD \
   https://nexus.judo.technology/repository/maven-judong-snapshots/hu/blackbelt/judo/tatami/itests/tatami-jsl-tests-docker/$VERSION/tatami-jsl-tests-docker-$VERSION.tar \
   -o /tmp/judo-$VERSION.tar
