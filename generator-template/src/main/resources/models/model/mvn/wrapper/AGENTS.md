@@ -1,6 +1,6 @@
 # AGENTS.md — `generator-template/src/main/resources/models/model/mvn/wrapper`
 
-Maven wrapper settings template, rendered into `mvn/wrapper/` of each generated model project.
+Maven wrapper settings template, rendered into `.mvn/wrapper/` of each generated model project.
 
 | File | Purpose |
 | --- | --- |
