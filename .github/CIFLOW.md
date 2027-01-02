@@ -158,6 +158,7 @@ flowchart LR
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
+| `compatibility-java21.yml` | Push to `develop`, PRs (same as `build.yml`) + Manual | Runs `verify` for every model on JDK 21, never deploys |
 | `playwright-e2e.yml` | Manual | Runs Playwright E2E tests for models with `playwrightTest: true` |
 | `deploy-to-tatami-tests.yml` | Manual | Deploys a specific version to the test server, optionally runs E2E |
 | `bump-version.yml` | Manual | Increments project version |
@@ -172,6 +173,6 @@ flowchart LR
 > **Important:** There is no commit without a ticket number. Every commit and PR must reference a JIRA ticket (`JNG-xxx`).
 
 - All CI jobs run on the custom `judong` self-hosted runner
-- Java 21 (Zulu distribution) is used for all builds
+- JDK 25 (Zulu distribution) is used for all builds, the code is compiled with `--release 21`. Only `compatibility-java21.yml` runs on JDK 21
 - Artifacts are signed with GPG and deployed to Judong Nexus or Sonatype OSSRH
 - The `OSS_PAT` token is used for protected branch operations
