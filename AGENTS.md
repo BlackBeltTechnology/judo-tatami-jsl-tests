@@ -122,7 +122,7 @@ prepares a single model project for a test run.
 ## Technology stack
 
 ### Core technologies
-- **Java 21** — compilation target, module opens configured in `.mvn/jvm.config`
+- **Java 21** — compilation target (`<release>21`), supported runtimes are 21 and 25; CI builds on JDK 25, `compatibility-java21.yml` verifies on 21; module opens configured in `.mvn/jvm.config`
 - **Handlebars 4.4.0** (via jknack) — template engine for `.hbs` files
 - **Spring Expression Language 5.0.0** — expressions in YAML descriptors (`factoryExpression`, `pathExpression`)
 - **Jackson 2.17.2** (YAML) — deserialization of `test-models.yaml` and template configs
